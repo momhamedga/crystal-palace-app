@@ -1,5 +1,6 @@
-import { memo } from 'react';
-import { Image, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { memo, useCallback } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import type { Product } from '@/lib/data';
 import { formatPrice, resolveProductImage } from '@/lib/utils';
@@ -9,7 +10,7 @@ export interface ProductCardProps {
 }
 
 /**
- * Memoized product card displaying Arabic title, formatted EGP price, optional pieces badge, and stock status.
+ * Memoized pressable product card displaying Arabic title, formatted EGP price, optional pieces badge, and stock status.
  */
 export const ProductCard = memo(function ProductCard({ product }: ProductCardProps) {
   const formattedPrice = formatPrice(product.priceEgp);
@@ -23,13 +24,17 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
     accessibilityParts.push('غير متاح');
   }
 
+  const handlePress = useCallback(() => {
+    router.push(`/product/${product.slug}`);
+  }, [product.slug]);
+
   return (
-    <View
-      accessible
-      accessibilityRole="summary"
+    <Pressable
+      onPress={handlePress}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityParts.join('، ')}
       testID={`product-card-${product.id}`}
-      className="min-h-[44px] flex-1 overflow-hidden rounded-2xl border border-[#E4DAC3] bg-surface-cardLight dark:border-[#2A3963] dark:bg-surface-cardDark"
+      className="min-h-[44px] flex-1 overflow-hidden rounded-2xl border border-[#E4DAC3] bg-surface-cardLight active:opacity-90 dark:border-[#2A3963] dark:bg-surface-cardDark"
     >
       <View className="relative aspect-square w-full bg-surface-light dark:bg-surface-dark">
         <Image
@@ -80,6 +85,6 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
           ) : null}
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 });

@@ -21,7 +21,26 @@ export default function RootLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: ThemeColors[mode].background },
         }}
-      />
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="product/[slug]"
+          options={{
+            headerShown: true,
+            title: 'تفاصيل المنتج',
+            headerBackTitle: 'رجوع',
+            headerStyle: {
+              backgroundColor: ThemeColors[mode].surface,
+            },
+            headerTintColor: ThemeColors[mode].text,
+            headerTitleStyle: {
+              color: ThemeColors[mode].text,
+              fontWeight: '700',
+            },
+            headerShadowVisible: false,
+          }}
+        />
+      </Stack>
     </>
   );
 }
