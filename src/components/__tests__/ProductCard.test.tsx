@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { ProductCard } from '@/components/ProductCard';
 import type { Product } from '@/lib/data';
@@ -31,6 +32,10 @@ const outOfStockWithoutPieces: Product = {
 };
 
 describe('ProductCard', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('renders product nameAr, formatted price, and pieces badge when in stock', async () => {
     await render(<ProductCard product={inStockWithPieces} />);
 
@@ -40,7 +45,7 @@ describe('ProductCard', () => {
     expect(screen.queryByText('غير متاح')).toBeNull();
 
     const card = screen.getByTestId('product-card-cp-gs-01');
-    expect(card.props.accessibilityRole).toBe('summary');
+    expect(card.props.accessibilityRole).toBe('button');
     expect(card.props.accessibilityLabel).toContain('1,650 ج.م');
     expect(card.props.accessibilityLabel).toContain('32 قطعة');
   });
@@ -55,5 +60,15 @@ describe('ProductCard', () => {
 
     const card = screen.getByTestId('product-card-cp-tb-02');
     expect(card.props.accessibilityLabel).toContain('غير متاح');
+  });
+
+  it('navigates to /product/<slug> when pressed', async () => {
+    const pushSpy = jest.spyOn(router, 'push').mockImplementation(() => {});
+
+    await render(<ProductCard product={inStockWithPieces} />);
+    await fireEvent.press(screen.getByTestId('product-card-cp-gs-01'));
+
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(pushSpy).toHaveBeenCalledWith('/product/crystal-palace-32pc-engraved-glass-set');
   });
 });
