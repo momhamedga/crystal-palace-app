@@ -1,0 +1,27 @@
+[
+  {
+    "id": "tea-coffee-sets",
+    "nameAr": "أطقم شاي وقهوة",
+    "nameEn": "Tea & Coffee Sets"
+  },
+  {
+    "id": "glass-sets",
+    "nameAr": "أطقم كاسات وأكواب",
+    "nameEn": "Glass Sets"
+  },
+  {
+    "id": "aurora-carafe-sets",
+    "nameAr": "أطقم دورق أورورا",
+    "nameEn": "Aurora Carafe Sets"
+  },
+  {
+    "id": "crystal-tissue-boxes",
+    "nameAr": "علب مناديل كريستال",
+    "nameEn": "Crystal Tissue Boxes"
+  },
+  {
+    "id": "dessert-sets",
+    "nameAr": "أطقم خشاف وحلويات",
+    "nameEn": "Dessert Sets"
+  }
+]
