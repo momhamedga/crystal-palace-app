@@ -35,6 +35,13 @@ Mobile product catalog app for the **Crystal Palace** glass workshop, built with
 - **Logical RTL styles:** Use logical `start`/`end` positioning (`start-*`, `end-*`) and standard `flex-row` (which flips automatically under `I18nManager` RTL) rather than `flex-row-reverse` or physical `left`/`right`.
 - **Guard test:** `src/__tests__/arabic-only.test.tsx` verifies that rendered screens, placeholders, accessibility labels, and alerts contain zero `[A-Za-z]` characters.
 
+## UI Polish
+
+- **Theme tokens & persistence:** All light (`#FFFBF2` cream-white / `#FFFFFF` glass / `#101935` navy / `#C9A227` gold) and dark (`#0B1A4A` deep royal blue / `#12276B` surface / `#C8102E` crimson primary / `#DFBC48` gold highlights) tokens live in [`src/constants/theme.ts`](src/constants/theme.ts), managed by `ThemeProvider` and `useTheme()`. User overrides persist in AsyncStorage under `'cp:theme:v1'` and fall back to the system color scheme on first run or invalid stored data.
+- **Glass system (`GLASS_USE_BLUR`):** [`GlassView`](src/components/ui/GlassView.tsx) uses `expo-blur`'s `BlurView` on iOS when `GLASS_USE_BLUR` is `true` and falls back to a gradient-bordered translucent surface on Android and inside `FlatList` cells (`disableBlur`). To switch real-time blur off globally, set `GLASS_USE_BLUR = false` in `src/components/ui/GlassView.tsx`.
+- **Cairo font:** `Cairo_400Regular`, `Cairo_600SemiBold`, and `Cairo_700Bold` are loaded via `@expo-google-fonts/cairo` in `app/_layout.tsx` while holding the splash screen until ready (with a fallback timeout so font errors never block launch). Use [`AppText`](src/components/ui/AppText.tsx) with `weight="regular" | "semibold" | "bold"` and **never** pair `fontWeight` with custom font families on Android.
+- **Press feedback & reduced motion:** All interactive cards, chips, buttons, thumbnails, and toggles use [`PressableScale`](src/components/ui/PressableScale.tsx) (UI-thread Reanimated spring `0.965`, opacity `0.85`, Android `android_ripple`, and optional flash/glow). [`useReducedMotion`](src/lib/hooks/useReducedMotion.ts) disables scale, stagger, heart-pop, and logo shimmer animations when reduced motion is enabled while preserving simple opacity press feedback.
+
 ## Available Scripts
 
 | Command                | Description                                          |

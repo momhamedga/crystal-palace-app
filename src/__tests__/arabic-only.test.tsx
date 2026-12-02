@@ -6,6 +6,7 @@ import { Alert, Linking, Share } from 'react-native';
 import { BrandPlaceholder } from '@/components/BrandPlaceholder';
 import { SHOP_NAME } from '@/constants/contact';
 import { Strings } from '@/constants/strings';
+import { THEME_STORAGE_KEY, ThemeProvider } from '@/constants/theme';
 import { __resetFavoritesStoreForTests } from '@/lib/hooks/useFavorites';
 
 import HomeScreen from '../../app/index';
@@ -107,78 +108,100 @@ describe('Arabic-only UI guard', () => {
     assertArabicOnly(constantStrings);
   });
 
-  it('renders zero Latin characters across HomeScreen catalog and empty favorites state', async () => {
-    const collected: string[] = [];
+  it.each(['light', 'dark'] as const)(
+    'renders zero Latin characters across HomeScreen in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      const collected: string[] = [];
 
-    const view = await render(<HomeScreen />);
-    collectStringsFromTree(view.toJSON(), collected);
+      const view = await render(
+        <ThemeProvider>
+          <HomeScreen />
+        </ThemeProvider>,
+      );
+      collectStringsFromTree(view.toJSON(), collected);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
-    });
-    collectStringsFromTree(view.toJSON(), collected);
+      await waitFor(() => {
+        expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+      });
+      collectStringsFromTree(view.toJSON(), collected);
 
-    await fireEvent.press(screen.getByRole('button', { name: Strings.catalog.favoritesChip }));
-    await waitFor(() => {
-      expect(screen.getByText(Strings.catalog.emptyMessage)).toBeTruthy();
-    });
-    collectStringsFromTree(view.toJSON(), collected);
+      await fireEvent.press(screen.getByRole('button', { name: Strings.catalog.favoritesChip }));
+      await waitFor(() => {
+        expect(screen.getByText(Strings.catalog.emptyMessage)).toBeTruthy();
+      });
+      collectStringsFromTree(view.toJSON(), collected);
 
-    assertArabicOnly(collected);
-  });
+      assertArabicOnly(collected);
+    },
+  );
 
-  it('renders zero Latin characters on ProductDetailsScreen (known slug) and Alerts', async () => {
-    const collected: string[] = [];
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((title, message) => {
-      if (typeof title === 'string') {
-        collected.push(title);
-      }
-      if (typeof message === 'string') {
-        collected.push(message);
-      }
-    });
+  it.each(['light', 'dark'] as const)(
+    'renders zero Latin characters on ProductDetailsScreen (known slug) and Alerts in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      const collected: string[] = [];
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((title, message) => {
+        if (typeof title === 'string') {
+          collected.push(title);
+        }
+        if (typeof message === 'string') {
+          collected.push(message);
+        }
+      });
 
-    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
-    jest.spyOn(Share, 'share').mockRejectedValue(new Error('Share error'));
+      jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
+      jest.spyOn(Share, 'share').mockRejectedValue(new Error('Share error'));
 
-    mockedUseLocalSearchParams.mockReturnValue({ slug: 'royal-gold-tea-coffee-set' });
-    const view = await render(<ProductDetailsScreen />);
-    await waitFor(() => {
-      expect(screen.getByText('طقم شاي وقهوة رويال حافة ذهبي')).toBeTruthy();
-    });
-    collectStringsFromTree(view.toJSON(), collected);
+      mockedUseLocalSearchParams.mockReturnValue({ slug: 'royal-gold-tea-coffee-set' });
+      const view = await render(
+        <ThemeProvider>
+          <ProductDetailsScreen />
+        </ThemeProvider>,
+      );
+      await waitFor(() => {
+        expect(screen.getByText('طقم شاي وقهوة رويال حافة ذهبي')).toBeTruthy();
+      });
+      collectStringsFromTree(view.toJSON(), collected);
 
-    await fireEvent.press(screen.getByRole('button', { name: Strings.product.orderWhatsApp }));
-    await fireEvent.press(screen.getByRole('button', { name: Strings.product.shareLabel }));
-    expect(alertSpy).toHaveBeenCalledTimes(2);
+      await fireEvent.press(screen.getByRole('button', { name: Strings.product.orderWhatsApp }));
+      await fireEvent.press(screen.getByRole('button', { name: Strings.product.shareLabel }));
+      expect(alertSpy).toHaveBeenCalledTimes(2);
 
-    assertArabicOnly(collected);
-  });
+      assertArabicOnly(collected);
+    },
+  );
 
-  it('renders zero Latin characters on ProductDetailsScreen (out-of-stock slug)', async () => {
+  it('renders zero Latin characters on ProductDetailsScreen (out-of-stock, notFound) and BrandPlaceholder', async () => {
     const collected: string[] = [];
 
     mockedUseLocalSearchParams.mockReturnValue({ slug: 'gold-trim-mirror-crystal-tissue-box' });
-    const view = await render(<ProductDetailsScreen />);
+    const outOfStockView = await render(
+      <ThemeProvider>
+        <ProductDetailsScreen />
+      </ThemeProvider>,
+    );
     await waitFor(() => {
       expect(screen.getByText('علبة مناديل كريستال بلمسة ذهبية')).toBeTruthy();
     });
-    collectStringsFromTree(view.toJSON(), collected);
-
-    assertArabicOnly(collected);
-  });
-
-  it('renders zero Latin characters on ProductDetailsScreen (notFound) and BrandPlaceholder', async () => {
-    const collected: string[] = [];
+    collectStringsFromTree(outOfStockView.toJSON(), collected);
 
     mockedUseLocalSearchParams.mockReturnValue({ slug: 'missing-slug' });
-    const notFoundView = await render(<ProductDetailsScreen />);
+    const notFoundView = await render(
+      <ThemeProvider>
+        <ProductDetailsScreen />
+      </ThemeProvider>,
+    );
     await waitFor(() => {
       expect(screen.getByText(Strings.product.notFoundMessage)).toBeTruthy();
     });
     collectStringsFromTree(notFoundView.toJSON(), collected);
 
-    const placeholderView = await render(<BrandPlaceholder />);
+    const placeholderView = await render(
+      <ThemeProvider>
+        <BrandPlaceholder />
+      </ThemeProvider>,
+    );
     collectStringsFromTree(placeholderView.toJSON(), collected);
 
     assertArabicOnly(collected);

@@ -1,14 +1,41 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Linking, Share } from 'react-native';
+import { Alert, Linking, Share, StyleSheet } from 'react-native';
 
 import { SHOP_NAME, WHATSAPP_NUMBER } from '@/constants/contact';
+import { Strings } from '@/constants/strings';
+import { THEME_STORAGE_KEY, ThemeColors, ThemeProvider } from '@/constants/theme';
 import { productRepository } from '@/lib/data';
 import { __resetFavoritesStoreForTests } from '@/lib/hooks/useFavorites';
 import { buildWhatsAppOrderUrl } from '@/lib/utils';
 
 import ProductDetailsScreen from '../../app/product/[slug]';
+
+interface JsonNode {
+  type?: string;
+  props?: Record<string, unknown>;
+  children?: unknown[];
+}
+
+function collectTextNodes(node: unknown, out: JsonNode[] = []): JsonNode[] {
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectTextNodes(item, out);
+    }
+    return out;
+  }
+  if (node && typeof node === 'object') {
+    const record = node as JsonNode;
+    if (record.type === 'Text') {
+      out.push(record);
+    }
+    if (record.children) {
+      collectTextNodes(record.children, out);
+    }
+  }
+  return out;
+}
 
 jest.mock('expo-router', () => ({
   router: {
@@ -184,4 +211,67 @@ describe('ProductDetailsScreen', () => {
     expect(removeFavButton.props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByText('♥')).toBeTruthy();
   });
+
+  it.each(['light', 'dark'] as const)(
+    'uses themed placeholder bg, onSurface share label, full-width pressables with hitSlop, and theme color tokens in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      mockedUseLocalSearchParams.mockReturnValue({ slug: 'royal-gold-tea-coffee-set' });
+
+      const view = await render(
+        <ThemeProvider>
+          <ProductDetailsScreen />
+        </ThemeProvider>,
+      );
+
+      const whatsAppButton = await screen.findByRole('button', {
+        name: Strings.product.orderWhatsApp,
+      });
+      const shareButton = screen.getByRole('button', { name: Strings.product.shareLabel });
+
+      const imageCardStyle = StyleSheet.flatten(
+        screen.getByTestId('details-image-card').props.style,
+      );
+      expect(imageCardStyle.backgroundColor).toBe(ThemeColors[themeMode].imagePlaceholderBg);
+
+      const priceStyle = StyleSheet.flatten(screen.getByText('1,450 ج.م').props.style);
+      expect(priceStyle.color).toBe(ThemeColors[themeMode].priceText);
+
+      const pillStyle = StyleSheet.flatten(screen.getByTestId('details-pieces-pill').props.style);
+      const pillTextStyle = StyleSheet.flatten(screen.getByText('12 قطعة').props.style);
+      expect(pillStyle.backgroundColor).toBe(ThemeColors[themeMode].piecesPillBg);
+      expect(pillTextStyle.color).toBe(ThemeColors[themeMode].piecesPillText);
+
+      const shareLabelStyle = StyleSheet.flatten(
+        screen.getByText(Strings.product.share).props.style,
+      );
+      expect(shareLabelStyle.color).toBe(ThemeColors[themeMode].onSurface);
+      expect(shareLabelStyle.textAlign).toBe('center');
+
+      for (const btn of [whatsAppButton, shareButton]) {
+        const btnStyle = StyleSheet.flatten(btn.props.style);
+        expect(btnStyle.width).toBe('100%');
+        expect(btnStyle.minHeight).toBe(48);
+        expect(btnStyle.alignItems).toBe('center');
+        expect(btnStyle.justifyContent).toBe('center');
+        expect(btn.props.hitSlop).toEqual({ top: 8, bottom: 8, left: 8, right: 8 });
+      }
+
+      const shareBtnStyle = StyleSheet.flatten(shareButton.props.style);
+      expect(shareBtnStyle.backgroundColor).toBe(ThemeColors[themeMode].surface);
+
+      const allowedTokenColors = new Set(
+        Object.values(ThemeColors[themeMode] as Record<string, unknown>).filter(
+          (v): v is string => typeof v === 'string',
+        ),
+      );
+      const textNodes = collectTextNodes(view.toJSON());
+      expect(textNodes.length).toBeGreaterThan(0);
+      for (const node of textNodes) {
+        const flat = StyleSheet.flatten(node.props?.style as never);
+        expect(flat?.color).toBeDefined();
+        expect(allowedTokenColors.has(String(flat.color))).toBe(true);
+      }
+    },
+  );
 });

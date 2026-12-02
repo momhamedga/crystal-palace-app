@@ -4,26 +4,35 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Cairo_400Regular'],
+        regular: ['Cairo_400Regular'],
+        semibold: ['Cairo_600SemiBold'],
+        bold: ['Cairo_700Bold'],
+      },
       colors: {
         cream: '#F7F1E3',
+        creamWhite: '#FFFBF2',
         navy: '#101935',
+        deepBlue: '#0B1A4A',
         royal: '#2451B3',
         gold: '#C9A227',
+        crimson: '#C8102E',
         surface: {
-          light: '#F7F1E3',
-          dark: '#101935',
-          cardLight: '#FFFDF8',
-          cardDark: '#182447',
+          light: '#FFFBF2',
+          dark: '#0B1A4A',
+          cardLight: '#FFFFFF',
+          cardDark: '#12276B',
         },
         ink: {
           light: '#101935',
           dark: '#F7F1E3',
-          mutedLight: '#3D4866',
-          mutedDark: '#C8D0E4',
+          mutedLight: '#4A5578',
+          mutedDark: '#B8C4E6',
         },
         secondary: {
           light: '#2451B3',
-          dark: '#4D7CE0',
+          dark: '#7AA2F7',
         },
         accent: {
           light: '#C9A227',
