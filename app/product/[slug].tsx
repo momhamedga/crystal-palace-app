@@ -172,8 +172,9 @@ export default function ProductDetailsScreen() {
             radius={12}
             accessibilityRole="button"
             accessibilityLabel={Strings.navigation.backToCatalogLabel}
-            style={{ marginTop: Spacing.xl }}
+            style={{ marginTop: Spacing.xl, width: '100%', maxWidth: 240 }}
             contentStyle={{
+              width: '100%',
               minHeight: 48,
               alignItems: 'center',
               justifyContent: 'center',
@@ -184,7 +185,12 @@ export default function ProductDetailsScreen() {
           >
             <AppText
               weight="bold"
-              style={{ fontSize: typography.body, color: colors.primaryActionText }}
+              style={{
+                fontSize: typography.body,
+                textAlign: 'center',
+                includeFontPadding: false,
+                color: colors.primaryActionText,
+              }}
             >
               {Strings.navigation.backToCatalog}
             </AppText>
@@ -212,8 +218,9 @@ export default function ProductDetailsScreen() {
             radius={12}
             accessibilityRole="button"
             accessibilityLabel={Strings.navigation.backToCatalogLabel}
-            style={{ marginTop: Spacing.xl }}
+            style={{ marginTop: Spacing.xl, width: '100%', maxWidth: 240 }}
             contentStyle={{
+              width: '100%',
               minHeight: 48,
               alignItems: 'center',
               justifyContent: 'center',
@@ -224,7 +231,12 @@ export default function ProductDetailsScreen() {
           >
             <AppText
               weight="bold"
-              style={{ fontSize: typography.body, color: colors.primaryActionText }}
+              style={{
+                fontSize: typography.body,
+                textAlign: 'center',
+                includeFontPadding: false,
+                color: colors.primaryActionText,
+              }}
             >
               {Strings.navigation.backToCatalog}
             </AppText>
@@ -250,9 +262,10 @@ export default function ProductDetailsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View
+            testID="details-image-card"
             style={[
               styles.imageCard,
-              { borderColor: colors.border, backgroundColor: colors.surface },
+              { borderColor: colors.border, backgroundColor: colors.imagePlaceholderBg },
             ]}
           >
             <Image
@@ -336,9 +349,12 @@ export default function ProductDetailsScreen() {
             pressedScale={0.97}
             flashColor={colors.flashColor}
             radius={12}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={whatsAppLabel}
+            style={{ width: '100%' }}
             contentStyle={{
+              width: '100%',
               minHeight: 48,
               alignItems: 'center',
               justifyContent: 'center',
@@ -349,7 +365,12 @@ export default function ProductDetailsScreen() {
           >
             <AppText
               weight="bold"
-              style={{ fontSize: typography.body, color: colors.primaryActionText }}
+              style={{
+                fontSize: typography.body,
+                textAlign: 'center',
+                includeFontPadding: false,
+                color: colors.primaryActionText,
+              }}
             >
               {whatsAppLabel}
             </AppText>
@@ -360,9 +381,12 @@ export default function ProductDetailsScreen() {
             pressedScale={0.97}
             flashColor={colors.flashColor}
             radius={12}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={Strings.product.shareLabel}
+            style={{ width: '100%' }}
             contentStyle={{
+              width: '100%',
               minHeight: 48,
               alignItems: 'center',
               justifyContent: 'center',
@@ -375,7 +399,12 @@ export default function ProductDetailsScreen() {
           >
             <AppText
               weight="semibold"
-              style={{ fontSize: typography.body, color: colors.secondary }}
+              style={{
+                fontSize: typography.body,
+                textAlign: 'center',
+                includeFontPadding: false,
+                color: colors.onSurface,
+              }}
             >
               {Strings.product.share}
             </AppText>

@@ -3,16 +3,44 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
+import { FavoriteHeartButton } from '@/components/FavoriteHeartButton';
 import { LogoHeader } from '@/components/LogoHeader';
+import { ProductCard } from '@/components/ProductCard';
 import { AppText } from '@/components/ui/AppText';
 import { GlassView } from '@/components/ui/GlassView';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { FontFamilies } from '@/constants/fonts';
 import { Strings } from '@/constants/strings';
 import { THEME_STORAGE_KEY, ThemeColors, ThemeProvider, useTheme } from '@/constants/theme';
-import { getGridColumns, getLogoHeight, getScaleFactor } from '@/lib/responsive';
+import { productRepository } from '@/lib/data';
+import { getGridColumns, getLogoHeight, getScaleFactor, Spacing } from '@/lib/responsive';
 
 import HomeScreen from '../../app/index';
+
+interface JsonNode {
+  type?: string;
+  props?: Record<string, unknown>;
+  children?: unknown[];
+}
+
+function collectNodesByType(node: unknown, targetType: string, out: JsonNode[] = []): JsonNode[] {
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectNodesByType(item, targetType, out);
+    }
+    return out;
+  }
+  if (node && typeof node === 'object') {
+    const record = node as JsonNode;
+    if (record.type === targetType) {
+      out.push(record);
+    }
+    if (record.children) {
+      collectNodesByType(record.children, targetType, out);
+    }
+  }
+  return out;
+}
 
 function ThemeHarness() {
   const { mode, colors, isLoaded, toggleTheme } = useTheme();
@@ -199,4 +227,135 @@ describe('UI polish primitives, theme persistence, Cairo font, and responsivenes
     });
     expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
   });
+
+  it('centers FavoriteHeartButton glyph and reset price button label in both themes', async () => {
+    for (const themeMode of ['light', 'dark'] as const) {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      await render(
+        <ThemeProvider>
+          <FavoriteHeartButton productId="cp-tc-01" />
+        </ThemeProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('favorite-button-cp-tc-01')).toBeTruthy();
+      });
+
+      const heartPressable = screen.getByTestId('favorite-button-cp-tc-01');
+      const heartStyle = StyleSheet.flatten(heartPressable.props.style);
+      expect(heartStyle.width).toBe(44);
+      expect(heartStyle.height).toBe(44);
+      expect(heartStyle.alignItems).toBe('center');
+      expect(heartStyle.justifyContent).toBe('center');
+
+      const glyphStyle = StyleSheet.flatten(
+        screen.getByText(Strings.product.heartOutline).props.style,
+      );
+      expect(glyphStyle.textAlign).toBe('center');
+      expect(glyphStyle.includeFontPadding).toBe(false);
+    }
+
+    await render(
+      <ThemeProvider>
+        <HomeScreen />
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    });
+
+    const resetButton = screen.getByRole('button', { name: Strings.catalog.resetPriceLabel });
+    const resetStyle = StyleSheet.flatten(resetButton.props.style);
+    expect(resetStyle.alignItems).toBe('center');
+    expect(resetStyle.justifyContent).toBe('center');
+
+    const resetLabelStyle = StyleSheet.flatten(
+      screen.getByText(Strings.catalog.resetPriceButton).props.style,
+    );
+    expect(resetLabelStyle.textAlign).toBe('center');
+    expect(resetLabelStyle.includeFontPadding).toBe(false);
+  });
+
+  it('adds end padding and keeps horizontal scroll indicator visible on category chips', async () => {
+    await render(
+      <ThemeProvider>
+        <HomeScreen />
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    });
+
+    const chipScroll = screen.getByTestId('category-chips-scroll');
+    expect(chipScroll.props.showsHorizontalScrollIndicator).toBe(true);
+    const contentStyle = StyleSheet.flatten(chipScroll.props.contentContainerStyle);
+    expect(contentStyle.paddingStart).toBe(Spacing.lg);
+    expect(contentStyle.paddingEnd).toBeGreaterThanOrEqual(Spacing.xl);
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'applies priceColor and imagePlaceholderBg tokens across cards and showcase in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      const [firstProduct] = await productRepository.getAll();
+
+      const view = await render(
+        <ThemeProvider>
+          <LogoHeader />
+          <ProductCard product={firstProduct} />
+        </ThemeProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId(`product-image-box-${firstProduct.id}`)).toBeTruthy();
+      });
+
+      const priceStyle = StyleSheet.flatten(screen.getByText('1,450 ج.م').props.style);
+      expect(priceStyle.color).toBe(ThemeColors[themeMode].priceText);
+
+      const imageBoxStyle = StyleSheet.flatten(
+        screen.getByTestId(`product-image-box-${firstProduct.id}`).props.style,
+      );
+      expect(imageBoxStyle.backgroundColor).toBe(ThemeColors[themeMode].imagePlaceholderBg);
+
+      const showcaseImgs = collectNodesByType(view.toJSON(), 'Image').filter((img) => {
+        const s = StyleSheet.flatten(img.props?.style as never);
+        return s?.backgroundColor !== undefined;
+      });
+      expect(showcaseImgs.length).toBeGreaterThan(0);
+      for (const img of showcaseImgs) {
+        const s = StyleSheet.flatten(img.props?.style as never);
+        expect(s.backgroundColor).toBe(ThemeColors[themeMode].imagePlaceholderBg);
+      }
+    },
+  );
+
+  it.each(['light', 'dark'] as const)(
+    'resolves every rendered text node on HomeScreen to a theme token in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      const view = await render(
+        <ThemeProvider>
+          <HomeScreen />
+        </ThemeProvider>,
+      );
+      await waitFor(() => {
+        expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+      });
+
+      const allowedTokenColors = new Set(
+        Object.values(ThemeColors[themeMode] as Record<string, unknown>).filter(
+          (v): v is string => typeof v === 'string',
+        ),
+      );
+
+      const textNodes = collectNodesByType(view.toJSON(), 'Text');
+      expect(textNodes.length).toBeGreaterThan(0);
+      for (const node of textNodes) {
+        const flat = StyleSheet.flatten(node.props?.style as never);
+        expect(flat?.color).toBeDefined();
+        expect(allowedTokenColors.has(String(flat.color))).toBe(true);
+      }
+    },
+  );
 });

@@ -43,6 +43,7 @@ interface ShowcaseThumbnailProps {
 }
 
 const ShowcaseThumbnail = memo(function ShowcaseThumbnail({ item, size }: ShowcaseThumbnailProps) {
+  const { colors } = useTheme();
   const handlePress = useCallback(() => {
     router.push(`/product/${item.slug}`);
   }, [item.slug]);
@@ -55,12 +56,17 @@ const ShowcaseThumbnail = memo(function ShowcaseThumbnail({ item, size }: Showca
       accessibilityLabel={item.label}
       testID={`showcase-item-${item.id}`}
     >
-      <GlassView disableBlur radius={14} contentStyle={{ padding: 4 }}>
+      <GlassView disableBlur pointerEvents="none" radius={14} contentStyle={{ padding: 4 }}>
         <Image
           source={resolveProductImage(item.imagePath)}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
-          style={{ width: size, height: size, borderRadius: 10 }}
+          style={{
+            width: size,
+            height: size,
+            borderRadius: 10,
+            backgroundColor: colors.imagePlaceholderBg,
+          }}
         />
       </GlassView>
     </PressableScale>
@@ -130,6 +136,7 @@ export const LogoHeader = memo(function LogoHeader() {
         >
           <GlassView
             radius={22}
+            pointerEvents="none"
             contentStyle={{
               minWidth: 44,
               minHeight: 44,
@@ -140,7 +147,13 @@ export const LogoHeader = memo(function LogoHeader() {
           >
             <AppText
               weight="bold"
-              style={{ fontSize: 18, color: colors.accentText, lineHeight: 24 }}
+              style={{
+                fontSize: 18,
+                color: colors.accentText,
+                lineHeight: 22,
+                textAlign: 'center',
+                includeFontPadding: false,
+              }}
             >
               {toggleIcon}
             </AppText>
@@ -172,12 +185,7 @@ export const LogoHeader = memo(function LogoHeader() {
         {!reducedMotion ? (
           <Animated.View pointerEvents="none" style={[styles.shimmerSweep, shimmerAnimatedStyle]}>
             <LinearGradient
-              colors={[
-                'transparent',
-                'rgba(255, 251, 242, 0.36)',
-                'rgba(223, 188, 72, 0.25)',
-                'transparent',
-              ]}
+              colors={colors.shimmerGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0.4 }}
               style={styles.shimmerGradient}
@@ -210,12 +218,13 @@ export const LogoHeader = memo(function LogoHeader() {
       {SHOWCASE_ITEMS.length > 0 ? (
         <ScrollView
           horizontal
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndicator
           keyboardShouldPersistTaps="handled"
           style={{ marginTop: Spacing.md }}
           contentContainerStyle={{
             gap: Spacing.sm,
-            paddingHorizontal: Spacing.xs,
+            paddingStart: Spacing.xs,
+            paddingEnd: Spacing.lg,
             flexGrow: 1,
             justifyContent: 'center',
           }}

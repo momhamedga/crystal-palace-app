@@ -1,7 +1,14 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native';
 
 import { useTheme } from '@/constants/theme';
 
@@ -19,6 +26,7 @@ export interface GlassViewProps {
   contentStyle?: StyleProp<ViewStyle>;
   disableBlur?: boolean;
   isHighlighted?: boolean;
+  pointerEvents?: ViewProps['pointerEvents'];
   testID?: string;
 }
 
@@ -53,6 +61,7 @@ export function GlassView({
   contentStyle,
   disableBlur = false,
   isHighlighted = false,
+  pointerEvents = 'box-none',
   testID,
 }: GlassViewProps) {
   const { mode, colors } = useTheme();
@@ -63,6 +72,7 @@ export function GlassView({
     return (
       <View
         testID={testID}
+        pointerEvents={pointerEvents}
         style={[
           styles.shadow,
           {
@@ -98,6 +108,7 @@ export function GlassView({
   return (
     <View
       testID={testID}
+      pointerEvents={pointerEvents}
       style={[
         styles.shadow,
         {
@@ -109,12 +120,14 @@ export function GlassView({
     >
       <LinearGradient
         testID="glass-fallback-view"
+        pointerEvents={pointerEvents}
         colors={borderGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.gradientBorder, { borderRadius: radius }]}
       >
         <View
+          pointerEvents={pointerEvents}
           style={[
             {
               borderRadius: Math.max(radius - 1, 0),

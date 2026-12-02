@@ -72,11 +72,13 @@ const FilterChip = memo(function FilterChip({ label, isSelected, onPress }: Filt
     >
       <GlassView
         disableBlur
+        pointerEvents="none"
         radius={999}
         isHighlighted={isSelected}
         contentStyle={{ minHeight: 44, minWidth: 44 }}
       >
         <Animated.View
+          pointerEvents="none"
           style={[
             {
               minHeight: 44,
@@ -93,6 +95,8 @@ const FilterChip = memo(function FilterChip({ label, isSelected, onPress }: Filt
             weight="semibold"
             style={{
               fontSize: typography.cardTitle,
+              textAlign: 'center',
+              includeFontPadding: false,
               color: isSelected ? colors.primaryActionText : colors.text,
             }}
           >
@@ -310,8 +314,9 @@ export default function HomeScreen() {
           pressedScale={0.97}
           accessibilityRole="button"
           accessibilityLabel={Strings.catalog.clearFilters}
-          style={{ marginTop: Spacing.lg }}
+          style={{ marginTop: Spacing.lg, width: '100%', maxWidth: 220 }}
           contentStyle={{
+            width: '100%',
             minHeight: 48,
             alignItems: 'center',
             justifyContent: 'center',
@@ -322,7 +327,12 @@ export default function HomeScreen() {
         >
           <AppText
             weight="bold"
-            style={{ fontSize: typography.cardTitle, color: colors.primaryActionText }}
+            style={{
+              fontSize: typography.cardTitle,
+              textAlign: 'center',
+              includeFontPadding: false,
+              color: colors.primaryActionText,
+            }}
           >
             {Strings.catalog.clearFilters}
           </AppText>
@@ -430,6 +440,7 @@ export default function HomeScreen() {
               accessibilityLabel={Strings.catalog.resetPriceLabel}
               contentStyle={{
                 minHeight: 44,
+                minWidth: 88,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1,
@@ -440,7 +451,12 @@ export default function HomeScreen() {
             >
               <AppText
                 weight="semibold"
-                style={{ fontSize: typography.caption, color: colors.secondary }}
+                style={{
+                  fontSize: typography.caption,
+                  textAlign: 'center',
+                  includeFontPadding: false,
+                  color: colors.secondary,
+                }}
               >
                 {Strings.catalog.resetPriceButton}
               </AppText>
@@ -451,10 +467,15 @@ export default function HomeScreen() {
 
       <View style={styles.chipsSection}>
         <ScrollView
+          testID="category-chips-scroll"
           horizontal
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndicator
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.sm }}
+          contentContainerStyle={{
+            paddingStart: Spacing.lg,
+            paddingEnd: Spacing.xl + Spacing.sm,
+            gap: Spacing.sm,
+          }}
         >
           <CategoryChip
             id={null}

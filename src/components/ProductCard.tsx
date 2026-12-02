@@ -30,6 +30,13 @@ export interface ProductCardProps {
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
+    width: '100%',
+  },
+  cardPressable: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
   },
   imageBox: {
     position: 'relative',
@@ -142,7 +149,7 @@ export const ProductCard = memo(function ProductCard({
         accessibilityLabel={accessibilityParts.join('، ')}
         testID={`product-card-${product.id}`}
         style={styles.wrapper}
-        contentStyle={styles.wrapper}
+        contentStyle={styles.cardPressable}
       >
         <GlassView
           disableBlur
@@ -151,7 +158,10 @@ export const ProductCard = memo(function ProductCard({
           style={styles.wrapper}
           contentStyle={styles.wrapper}
         >
-          <View style={[styles.imageBox, { backgroundColor: colors.background }]}>
+          <View
+            testID={`product-image-box-${product.id}`}
+            style={[styles.imageBox, { backgroundColor: colors.imagePlaceholderBg }]}
+          >
             <Image
               source={resolveProductImage(product.images[0])}
               resizeMode="cover"

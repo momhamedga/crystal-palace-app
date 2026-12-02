@@ -5,7 +5,6 @@ import {
   type PressableProps,
   type StyleProp,
   StyleSheet,
-  View,
   type ViewStyle,
 } from 'react-native';
 import Animated, {
@@ -30,6 +29,8 @@ export interface PressableScaleProps extends Omit<PressableProps, 'children' | '
   onPressStateChange?: (pressed: boolean) => void;
 }
 
+const DEFAULT_HIT_SLOP = { top: 6, bottom: 6, left: 6, right: 6 } as const;
+
 const SPRING_CONFIG = {
   damping: 16,
   stiffness: 320,
@@ -38,7 +39,7 @@ const SPRING_CONFIG = {
 
 /**
  * Reusable tactile pressable wrapper using Reanimated scale + opacity on the UI thread,
- * Android ripple clipped to radius, optional flash overlay, and reduced-motion compliance.
+ * full-area Pressable target with hitSlop, Android ripple clipped to radius, and reduced-motion compliance.
  */
 export function PressableScale({
   children,
@@ -52,6 +53,7 @@ export function PressableScale({
   onPressOut,
   onPressStateChange,
   disabled,
+  hitSlop = DEFAULT_HIT_SLOP,
   ...rest
 }: PressableScaleProps) {
   const { colors } = useTheme();
@@ -123,28 +125,37 @@ export function PressableScale({
 
   return (
     <Animated.View style={[animatedContainerStyle, style]}>
-      <View style={[{ borderRadius: radius, overflow: 'hidden' }, contentStyle]}>
-        <Pressable
-          {...rest}
-          disabled={disabled}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          android_ripple={{ color: resolvedRipple, borderless: false }}
-          style={{ minHeight: 44, minWidth: 44 }}
-        >
-          {typeof children === 'function' ? children({ pressed: isPressed }) : children}
-          {flashColor ? (
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: flashColor, borderRadius: radius },
-                animatedFlashStyle,
-              ]}
-            />
-          ) : null}
-        </Pressable>
-      </View>
+      <Pressable
+        {...rest}
+        disabled={disabled}
+        hitSlop={hitSlop}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        android_ripple={{ color: resolvedRipple, borderless: false }}
+        style={[
+          {
+            minHeight: 44,
+            minWidth: 44,
+            borderRadius: radius,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          contentStyle,
+        ]}
+      >
+        {typeof children === 'function' ? children({ pressed: isPressed }) : children}
+        {flashColor ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: flashColor, borderRadius: radius },
+              animatedFlashStyle,
+            ]}
+          />
+        ) : null}
+      </Pressable>
     </Animated.View>
   );
 }

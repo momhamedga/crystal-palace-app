@@ -35,6 +35,8 @@ export const ThemeColors = {
     background: '#FFFBF2',
     backgroundGradient: ['#FFFBF2', '#FBF2DC'] as readonly [string, string],
     surface: '#FFFFFF',
+    onSurface: '#101935',
+    imagePlaceholderBg: '#FBF6EA',
     glassFill: 'rgba(255, 255, 255, 0.72)',
     glassHighlight: 'rgba(255, 255, 255, 0.78)',
     glassBorderGradient: ['rgba(201, 162, 39, 0.45)', 'rgba(255, 255, 255, 0.65)'] as readonly [
@@ -61,12 +63,20 @@ export const ThemeColors = {
     flashColor: 'rgba(255, 255, 255, 0.45)',
     orbPrimary: 'rgba(201, 162, 39, 0.12)',
     orbSecondary: 'rgba(36, 81, 179, 0.08)',
+    shimmerGradient: [
+      'transparent',
+      'rgba(255, 251, 242, 0.36)',
+      'rgba(223, 188, 72, 0.25)',
+      'transparent',
+    ] as readonly [string, string, string, string],
     shadowColor: '#101935',
   },
   dark: {
     background: '#0B1A4A',
     backgroundGradient: ['#0B1A4A', '#060F2E'] as readonly [string, string],
     surface: '#12276B',
+    onSurface: '#F7F1E3',
+    imagePlaceholderBg: '#0F235E',
     glassFill: 'rgba(18, 39, 107, 0.62)',
     glassHighlight: 'rgba(255, 255, 255, 0.18)',
     glassBorderGradient: ['rgba(223, 188, 72, 0.45)', 'rgba(255, 255, 255, 0.20)'] as readonly [
@@ -94,6 +104,12 @@ export const ThemeColors = {
     flashColor: 'rgba(255, 255, 255, 0.30)',
     orbPrimary: 'rgba(200, 16, 46, 0.14)',
     orbSecondary: 'rgba(223, 188, 72, 0.10)',
+    shimmerGradient: [
+      'transparent',
+      'rgba(255, 251, 242, 0.36)',
+      'rgba(223, 188, 72, 0.25)',
+      'transparent',
+    ] as readonly [string, string, string, string],
     shadowColor: '#020617',
   },
 } as const;

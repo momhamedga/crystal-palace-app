@@ -73,6 +73,8 @@ export const FavoriteHeartButton = memo(function FavoriteHeartButton({
       accessibilityState={{ selected: isFav }}
       testID={`favorite-button-${productId}`}
       contentStyle={{
+        width: 44,
+        height: 44,
         minWidth: 44,
         minHeight: 44,
         alignItems: 'center',
@@ -83,12 +85,16 @@ export const FavoriteHeartButton = memo(function FavoriteHeartButton({
         borderRadius: 22,
       }}
     >
-      <Animated.View style={heartAnimatedStyle}>
+      <Animated.View
+        style={[{ alignItems: 'center', justifyContent: 'center' }, heartAnimatedStyle]}
+      >
         <AppText
           weight="bold"
           style={{
             fontSize: 20,
-            lineHeight: 24,
+            lineHeight: 22,
+            textAlign: 'center',
+            includeFontPadding: false,
             color: isFav ? colors.primaryIconActive : colors.text,
           }}
         >
