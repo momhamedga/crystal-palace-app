@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -6,35 +6,30 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
+  useColorScheme,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductCard } from '@/components/ProductCard';
-import { BrandColors } from '@/constants/theme';
+import { BrandColors, ThemeColors } from '@/constants/theme';
+import { applyCatalogFilters, buildSearchIndex } from '@/lib/catalog';
 import type { Product } from '@/lib/data';
 import { useCatalog } from '@/lib/hooks/useCatalog';
+import { DEFAULT_DEBOUNCE_MS, useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
+import { useFavorites } from '@/lib/hooks/useFavorites';
 
-interface CategoryChipProps {
-  id: string | null;
+interface FilterChipProps {
   label: string;
   isSelected: boolean;
-  onSelect: (categoryId: string | null) => void;
+  onPress: () => void;
 }
 
-const CategoryChip = memo(function CategoryChip({
-  id,
-  label,
-  isSelected,
-  onSelect,
-}: CategoryChipProps) {
-  const handlePress = useCallback(() => {
-    onSelect(id);
-  }, [id, onSelect]);
-
+const FilterChip = memo(function FilterChip({ label, isSelected, onPress }: FilterChipProps) {
   return (
     <Pressable
-      onPress={handlePress}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isSelected }}
@@ -56,26 +51,114 @@ const CategoryChip = memo(function CategoryChip({
   );
 });
 
-const EMPTY_LIST_COMPONENT = (
-  <View className="items-center justify-center px-6 py-12">
-    <Text
-      style={{ writingDirection: 'rtl' }}
-      className="text-center text-base text-ink-mutedLight dark:text-ink-mutedDark"
-    >
-      لا توجد منتجات في هذه الفئة حاليًا.
-    </Text>
-  </View>
-);
+interface CategoryChipProps {
+  id: string | null;
+  label: string;
+  isSelected: boolean;
+  onSelect: (categoryId: string | null) => void;
+}
+
+const CategoryChip = memo(function CategoryChip({
+  id,
+  label,
+  isSelected,
+  onSelect,
+}: CategoryChipProps) {
+  const handlePress = useCallback(() => {
+    onSelect(id);
+  }, [id, onSelect]);
+
+  return <FilterChip label={label} isSelected={isSelected} onPress={handlePress} />;
+});
+
+const MAX_PRICE_DIGITS = 6;
+
+function sanitizeDigitsInput(raw: string): string {
+  const normalizedDigits = raw
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));
+  return normalizedDigits.replace(/\D/g, '').slice(0, MAX_PRICE_DIGITS);
+}
 
 /**
- * Crystal Palace catalog home screen with category filtering and a 2-column product grid.
+ * Crystal Palace catalog home screen with in-memory search, price-range filter,
+ * category chips, favorites filter, and a 2-column product grid.
  */
 export default function HomeScreen() {
+  const colorScheme = useColorScheme();
+  const mode = colorScheme === 'dark' ? 'dark' : 'light';
+  const placeholderColor = ThemeColors[mode].textMuted;
+
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const { products, categories, status } = useCatalog(selectedCategoryId);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [minPriceText, setMinPriceText] = useState('');
+  const [maxPriceText, setMaxPriceText] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+
+  const debouncedQuery = useDebouncedValue(searchQuery, DEFAULT_DEBOUNCE_MS);
+  const { products, categories, status } = useCatalog();
+  const { favoriteIds } = useFavorites();
+
+  const searchIndex = useMemo(() => buildSearchIndex(products), [products]);
+
+  const minPrice = minPriceText.length > 0 ? Number(minPriceText) : undefined;
+  const maxPrice = maxPriceText.length > 0 ? Number(maxPriceText) : undefined;
+
+  const filteredProducts = useMemo(
+    () =>
+      applyCatalogFilters({
+        products,
+        index: searchIndex,
+        query: debouncedQuery,
+        categoryId: selectedCategoryId,
+        min: minPrice,
+        max: maxPrice,
+        favoritesOnly,
+        favoriteIds,
+      }),
+    [
+      products,
+      searchIndex,
+      debouncedQuery,
+      selectedCategoryId,
+      minPrice,
+      maxPrice,
+      favoritesOnly,
+      favoriteIds,
+    ],
+  );
 
   const handleSelectCategory = useCallback((categoryId: string | null) => {
     setSelectedCategoryId(categoryId);
+  }, []);
+
+  const handleToggleFavoritesOnly = useCallback(() => {
+    setFavoritesOnly((prev) => !prev);
+  }, []);
+
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery('');
+  }, []);
+
+  const handleMinPriceChange = useCallback((text: string) => {
+    setMinPriceText(sanitizeDigitsInput(text));
+  }, []);
+
+  const handleMaxPriceChange = useCallback((text: string) => {
+    setMaxPriceText(sanitizeDigitsInput(text));
+  }, []);
+
+  const handleResetPriceRange = useCallback(() => {
+    setMinPriceText('');
+    setMaxPriceText('');
+  }, []);
+
+  const handleClearAllFilters = useCallback(() => {
+    setSearchQuery('');
+    setSelectedCategoryId(null);
+    setMinPriceText('');
+    setMaxPriceText('');
+    setFavoritesOnly(false);
   }, []);
 
   const keyExtractor = useCallback((item: Product) => item.id, []);
@@ -87,6 +170,30 @@ export default function HomeScreen() {
       </View>
     ),
     [],
+  );
+
+  const emptyListComponent = useMemo(
+    () => (
+      <View className="items-center justify-center px-6 py-12">
+        <Text
+          style={{ writingDirection: 'rtl' }}
+          className="text-center text-base font-medium text-ink-mutedLight dark:text-ink-mutedDark"
+        >
+          لا توجد منتجات مطابقة للفلاتر الحالية.
+        </Text>
+        <Pressable
+          onPress={handleClearAllFilters}
+          accessibilityRole="button"
+          accessibilityLabel="مسح الفلاتر"
+          className="mt-4 min-h-[44px] items-center justify-center rounded-xl bg-accent-light px-5 py-2.5 dark:bg-accent-dark"
+        >
+          <Text style={{ writingDirection: 'rtl' }} className="text-sm font-bold text-navy">
+            مسح الفلاتر
+          </Text>
+        </Pressable>
+      </View>
+    ),
+    [handleClearAllFilters],
   );
 
   return (
@@ -136,10 +243,79 @@ export default function HomeScreen() {
         </View>
       ) : (
         <View className="flex-1">
+          <View className="gap-2.5 border-b border-[#E4DAC3]/60 px-4 py-3 dark:border-[#2A3963]/60">
+            <View className="min-h-[44px] flex-row items-center rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 dark:border-[#2A3963] dark:bg-surface-cardDark">
+              {searchQuery.length > 0 ? (
+                <Pressable
+                  onPress={handleClearSearch}
+                  accessibilityRole="button"
+                  accessibilityLabel="مسح البحث"
+                  className="min-h-[44px] min-w-[44px] items-center justify-center"
+                >
+                  <Text className="text-base font-bold text-ink-mutedLight dark:text-ink-mutedDark">
+                    ✕
+                  </Text>
+                </Pressable>
+              ) : null}
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="ابحث عن منتج"
+                placeholderTextColor={placeholderColor}
+                accessibilityRole="search"
+                accessibilityLabel="ابحث عن منتج"
+                returnKeyType="search"
+                style={{ writingDirection: 'rtl' }}
+                className="min-h-[44px] flex-1 text-right text-sm text-ink-light dark:text-ink-dark"
+              />
+            </View>
+
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                onPress={handleResetPriceRange}
+                accessibilityRole="button"
+                accessibilityLabel="إعادة تعيين السعر"
+                className="min-h-[44px] items-center justify-center rounded-xl border border-secondary-light/40 bg-surface-cardLight px-3 dark:border-secondary-dark/40 dark:bg-surface-cardDark"
+              >
+                <Text
+                  style={{ writingDirection: 'rtl' }}
+                  className="text-xs font-semibold text-secondary-light dark:text-secondary-dark"
+                >
+                  إعادة تعيين
+                </Text>
+              </Pressable>
+
+              <TextInput
+                value={maxPriceText}
+                onChangeText={handleMaxPriceChange}
+                placeholder="إلى"
+                placeholderTextColor={placeholderColor}
+                keyboardType="number-pad"
+                maxLength={MAX_PRICE_DIGITS}
+                accessibilityLabel="الحد الأقصى للسعر"
+                style={{ writingDirection: 'rtl' }}
+                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-right text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
+              />
+
+              <TextInput
+                value={minPriceText}
+                onChangeText={handleMinPriceChange}
+                placeholder="من"
+                placeholderTextColor={placeholderColor}
+                keyboardType="number-pad"
+                maxLength={MAX_PRICE_DIGITS}
+                accessibilityLabel="الحد الأدنى للسعر"
+                style={{ writingDirection: 'rtl' }}
+                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-right text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
+              />
+            </View>
+          </View>
+
           <View className="border-b border-[#E4DAC3]/60 py-3 dark:border-[#2A3963]/60">
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               className="grow-0"
               contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
             >
@@ -148,6 +324,11 @@ export default function HomeScreen() {
                 label="الكل"
                 isSelected={selectedCategoryId === null}
                 onSelect={handleSelectCategory}
+              />
+              <FilterChip
+                label="المفضلة"
+                isSelected={favoritesOnly}
+                onPress={handleToggleFavoritesOnly}
               />
               {categories.map((category) => (
                 <CategoryChip
@@ -162,11 +343,12 @@ export default function HomeScreen() {
           </View>
 
           <FlatList
-            data={products}
+            data={filteredProducts}
             numColumns={2}
             keyExtractor={keyExtractor}
             renderItem={renderProductItem}
-            ListEmptyComponent={EMPTY_LIST_COMPONENT}
+            ListEmptyComponent={emptyListComponent}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 10, paddingBottom: 24 }}
             showsVerticalScrollIndicator={false}
           />

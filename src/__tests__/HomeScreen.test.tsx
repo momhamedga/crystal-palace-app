@@ -1,15 +1,22 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { productRepository } from '@/lib/data';
+import { __resetFavoritesStoreForTests } from '@/lib/hooks/useFavorites';
 
 import HomeScreen from '../../app/index';
 
 describe('HomeScreen', () => {
+  beforeEach(async () => {
+    __resetFavoritesStoreForTests();
+    await AsyncStorage.clear();
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('renders brand header, category chips, and all 10 products', async () => {
+  it('renders brand header, category chips, favorites chip, and all 10 products', async () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText('CRYSTAL PALACE')).toBeTruthy();
@@ -19,6 +26,7 @@ describe('HomeScreen', () => {
     });
 
     expect(screen.getByRole('button', { name: 'الكل' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'المفضلة' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'أطقم شاي وقهوة' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'أطقم كاسات وأكواب' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'أطقم دورق أورورا' })).toBeTruthy();
@@ -29,7 +37,7 @@ describe('HomeScreen', () => {
     expect(screen.getByText('طقم آيس كريم وجيلي دايموند 12 قطعة')).toBeTruthy();
   });
 
-  it('filters products using productRepository when switching categories and resets on الكل', async () => {
+  it('filters products in memory without refetching from repository when switching categories', async () => {
     const getAllSpy = jest.spyOn(productRepository, 'getAll');
     const getByCategorySpy = jest.spyOn(productRepository, 'getByCategory');
 
@@ -47,7 +55,8 @@ describe('HomeScreen', () => {
       expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(2);
     });
 
-    expect(getByCategorySpy).toHaveBeenCalledWith('glass-sets');
+    expect(getByCategorySpy).not.toHaveBeenCalled();
+    expect(getAllSpy).toHaveBeenCalledTimes(1);
     expect(screen.getByText('طقم كاسات كريستال بالاس محفور 32 قطعة')).toBeTruthy();
     expect(screen.getByText('طقم أكواب وكاسات هيريتاج محفور 32 قطعة')).toBeTruthy();
     expect(screen.queryByText('طقم شاي وقهوة رويال حافة ذهبي')).toBeNull();
@@ -58,7 +67,105 @@ describe('HomeScreen', () => {
     await waitFor(() => {
       expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
     });
-    expect(getAllSpy).toHaveBeenCalledTimes(2);
+    expect(getAllSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('debounces search input (300ms) and supports clearing search', async () => {
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    });
+
+    const savedTimers = {
+      setTimeout: globalThis.setTimeout,
+      clearTimeout: globalThis.clearTimeout,
+      setInterval: globalThis.setInterval,
+      clearInterval: globalThis.clearInterval,
+    };
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    try {
+      const searchInput = screen.getByPlaceholderText('ابحث عن منتج');
+      await fireEvent.changeText(searchInput, 'أورورا');
+
+      // Before 300ms debounce expires, all 10 remain visible
+      await act(async () => {
+        jest.advanceTimersByTime(200);
+      });
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+
+      // After 300ms debounce, only the 2 Aurora products match
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(2);
+      expect(screen.getByText('طقم دورق أورورا كريستال 7 قطع')).toBeTruthy();
+      expect(screen.getByText('طقم دورق أورورا بإطار ذهبي 7 قطع')).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'مسح البحث' }));
+      await act(async () => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    } finally {
+      jest.useRealTimers();
+      if (typeof globalThis.setTimeout === 'undefined') {
+        globalThis.setTimeout = savedTimers.setTimeout;
+      }
+      if (typeof globalThis.clearTimeout === 'undefined') {
+        globalThis.clearTimeout = savedTimers.clearTimeout;
+      }
+      if (typeof globalThis.setInterval === 'undefined') {
+        globalThis.setInterval = savedTimers.setInterval;
+      }
+      if (typeof globalThis.clearInterval === 'undefined') {
+        globalThis.clearInterval = savedTimers.clearInterval;
+      }
+    }
+  });
+
+  it('filters by price range with digits-only sanitization and resets bounds', async () => {
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    });
+
+    const minInput = screen.getByPlaceholderText('من');
+    const maxInput = screen.getByPlaceholderText('إلى');
+
+    await fireEvent.changeText(minInput, '800abc');
+    await fireEvent.changeText(maxInput, '1000');
+
+    expect(minInput.props.value).toBe('800');
+    expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(2);
+    expect(screen.getByText('علبة مناديل كريستال رويال')).toBeTruthy();
+    expect(screen.getByText('علبة مناديل كريستال بلمسة ذهبية')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'إعادة تعيين السعر' }));
+    expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+  });
+
+  it('filters favorites via the المفضلة chip and clears all filters from empty state', async () => {
+    await render(<HomeScreen />);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
+    });
+
+    await fireEvent.press(screen.getByTestId('favorite-button-cp-tc-01'));
+    await fireEvent.press(screen.getByRole('button', { name: 'المفضلة' }));
+
+    expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(1);
+    expect(screen.getByText('طقم شاي وقهوة رويال حافة ذهبي')).toBeTruthy();
+
+    // Combine with a category that has no favorited items to trigger empty state
+    await fireEvent.press(screen.getByRole('button', { name: 'أطقم كاسات وأكواب' }));
+
+    expect(screen.getByText('لا توجد منتجات مطابقة للفلاتر الحالية.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'مسح الفلاتر' }));
+
+    expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);
   });
 
   it('shows a friendly Arabic loading message while catalog is loading', async () => {
@@ -76,7 +183,7 @@ describe('HomeScreen', () => {
 
     resolveProducts([]);
     await waitFor(() => {
-      expect(screen.getByText('لا توجد منتجات في هذه الفئة حاليًا.')).toBeTruthy();
+      expect(screen.getByText('لا توجد منتجات مطابقة للفلاتر الحالية.')).toBeTruthy();
     });
   });
 

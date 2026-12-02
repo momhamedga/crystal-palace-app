@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { type Category, type Product, productRepository } from '@/lib/data';
 
@@ -11,40 +11,22 @@ export interface UseCatalogResult {
 }
 
 /**
- * Loads catalog categories and products from productRepository, filtering by category when selected.
+ * Loads all catalog products and categories once from productRepository so UI filters run in memory.
  */
-export function useCatalog(selectedCategoryId: string | null = null): UseCatalogResult {
+export function useCatalog(): UseCatalogResult {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [status, setStatus] = useState<CatalogStatus>('loading');
-  const categoriesLoadedRef = useRef(false);
 
   useEffect(() => {
     let isActive = true;
 
     async function loadCatalog() {
-      if (!categoriesLoadedRef.current) {
-        setStatus('loading');
-      }
+      setStatus('loading');
 
       try {
-        const productsPromise =
-          selectedCategoryId === null
-            ? productRepository.getAll()
-            : productRepository.getByCategory(selectedCategoryId);
-
-        if (categoriesLoadedRef.current) {
-          const nextProducts = await productsPromise;
-          if (!isActive) {
-            return;
-          }
-          setProducts(nextProducts);
-          setStatus('ready');
-          return;
-        }
-
         const [nextProducts, nextCategories] = await Promise.all([
-          productsPromise,
+          productRepository.getAll(),
           productRepository.getCategories(),
         ]);
 
@@ -52,7 +34,6 @@ export function useCatalog(selectedCategoryId: string | null = null): UseCatalog
           return;
         }
 
-        categoriesLoadedRef.current = true;
         setCategories(nextCategories);
         setProducts(nextProducts);
         setStatus('ready');
@@ -69,7 +50,7 @@ export function useCatalog(selectedCategoryId: string | null = null): UseCatalog
     return () => {
       isActive = false;
     };
-  }, [selectedCategoryId]);
+  }, []);
 
   return { products, categories, status };
 }

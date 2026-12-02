@@ -1,8 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { ProductCard } from '@/components/ProductCard';
 import type { Product } from '@/lib/data';
+import { __resetFavoritesStoreForTests } from '@/lib/hooks/useFavorites';
 
 const inStockWithPieces: Product = {
   id: 'cp-gs-01',
@@ -32,6 +34,11 @@ const outOfStockWithoutPieces: Product = {
 };
 
 describe('ProductCard', () => {
+  beforeEach(async () => {
+    __resetFavoritesStoreForTests();
+    await AsyncStorage.clear();
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
@@ -70,5 +77,22 @@ describe('ProductCard', () => {
 
     expect(pushSpy).toHaveBeenCalledTimes(1);
     expect(pushSpy).toHaveBeenCalledWith('/product/crystal-palace-32pc-engraved-glass-set');
+  });
+
+  it('toggles favorite heart button with accessible state without triggering navigation', async () => {
+    const pushSpy = jest.spyOn(router, 'push').mockImplementation(() => {});
+
+    await render(<ProductCard product={inStockWithPieces} />);
+
+    const heartButton = screen.getByLabelText('أضف إلى المفضلة');
+    expect(heartButton.props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByText('♡')).toBeTruthy();
+
+    await fireEvent.press(heartButton);
+
+    const removeButton = screen.getByLabelText('إزالة من المفضلة');
+    expect(removeButton.props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByText('♥')).toBeTruthy();
+    expect(pushSpy).not.toHaveBeenCalled();
   });
 });
