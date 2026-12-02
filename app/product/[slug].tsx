@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FavoriteHeartButton } from '@/components/FavoriteHeartButton';
 import { SHOP_NAME, WHATSAPP_NUMBER } from '@/constants/contact';
 import { BrandColors } from '@/constants/theme';
 import { useProduct } from '@/lib/hooks/useProduct';
@@ -169,17 +170,25 @@ export default function ProductDetailsScreen() {
           ) : null}
         </View>
 
-        <Text
-          accessibilityRole="header"
-          style={{ writingDirection: 'rtl' }}
-          className="mt-4 text-right text-2xl font-bold leading-8 text-ink-light dark:text-ink-dark"
-        >
-          {product.nameAr}
-        </Text>
+        <View className="mt-4 flex-row items-start justify-between gap-3">
+          <FavoriteHeartButton
+            productId={product.id}
+            className="border border-[#E4DAC3] bg-surface-cardLight dark:border-[#2A3963] dark:bg-surface-cardDark"
+          />
+          <View className="flex-1">
+            <Text
+              accessibilityRole="header"
+              style={{ writingDirection: 'rtl' }}
+              className="text-right text-2xl font-bold leading-8 text-ink-light dark:text-ink-dark"
+            >
+              {product.nameAr}
+            </Text>
 
-        <Text className="mt-1 text-right text-sm font-medium text-secondary-light/85 dark:text-secondary-dark/90">
-          {product.nameEn}
-        </Text>
+            <Text className="mt-1 text-right text-sm font-medium text-secondary-light/85 dark:text-secondary-dark/90">
+              {product.nameEn}
+            </Text>
+          </View>
+        </View>
 
         <View className="mt-4 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E4DAC3] bg-surface-cardLight px-4 py-3 dark:border-[#2A3963] dark:bg-surface-cardDark">
           <Text

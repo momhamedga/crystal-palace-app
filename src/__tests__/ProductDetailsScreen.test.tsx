@@ -1,9 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Linking, Share } from 'react-native';
 
 import { SHOP_NAME, WHATSAPP_NUMBER } from '@/constants/contact';
 import { productRepository } from '@/lib/data';
+import { __resetFavoritesStoreForTests } from '@/lib/hooks/useFavorites';
 import { buildWhatsAppOrderUrl } from '@/lib/utils';
 
 import ProductDetailsScreen from '../../app/product/[slug]';
@@ -22,7 +24,9 @@ const mockedUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<
 >;
 
 describe('ProductDetailsScreen', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    __resetFavoritesStoreForTests();
+    await AsyncStorage.clear();
     jest.clearAllMocks();
     (router.canGoBack as jest.Mock).mockReturnValue(true);
   });
@@ -164,5 +168,20 @@ describe('ProductDetailsScreen', () => {
     await fireEvent.press(shareButton);
     expect(shareSpy).toHaveBeenCalledTimes(2);
     expect(alertSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('toggles favorite state via the heart button on the details screen', async () => {
+    mockedUseLocalSearchParams.mockReturnValue({ slug: 'royal-gold-tea-coffee-set' });
+
+    await render(<ProductDetailsScreen />);
+
+    const addFavButton = await screen.findByRole('button', { name: 'أضف إلى المفضلة' });
+    expect(addFavButton.props.accessibilityState).toEqual({ selected: false });
+
+    await fireEvent.press(addFavButton);
+
+    const removeFavButton = screen.getByRole('button', { name: 'إزالة من المفضلة' });
+    expect(removeFavButton.props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByText('♥')).toBeTruthy();
   });
 });

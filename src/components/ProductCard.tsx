@@ -5,6 +5,8 @@ import { Image, Pressable, Text, View } from 'react-native';
 import type { Product } from '@/lib/data';
 import { formatPrice, resolveProductImage } from '@/lib/utils';
 
+import { FavoriteHeartButton } from './FavoriteHeartButton';
+
 export interface ProductCardProps {
   product: Product;
 }
@@ -42,6 +44,10 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
           resizeMode="cover"
           accessibilityIgnoresInvertColors
           className={`h-full w-full ${product.inStock ? '' : 'opacity-70'}`}
+        />
+        <FavoriteHeartButton
+          productId={product.id}
+          className="absolute left-2 top-2 bg-surface-cardLight/90 dark:bg-surface-cardDark/90"
         />
         {!product.inStock ? (
           <View className="absolute right-2 top-2 rounded-full bg-navy/90 px-2.5 py-1 dark:bg-ink-dark/90">
