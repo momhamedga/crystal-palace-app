@@ -8,19 +8,20 @@ import {
   Pressable,
   ScrollView,
   Share,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FavoriteHeartButton } from '@/components/FavoriteHeartButton';
+import { AppText } from '@/components/ui/AppText';
 import { SHOP_NAME, WHATSAPP_NUMBER } from '@/constants/contact';
+import { formatPiecesBadge, Strings } from '@/constants/strings';
 import { BrandColors } from '@/constants/theme';
 import { useProduct } from '@/lib/hooks/useProduct';
 import { buildWhatsAppOrderUrl, formatPrice, resolveProductImage } from '@/lib/utils';
 
 /**
- * Product details screen displaying product info, WhatsApp order action, and native share.
+ * Product details screen displaying Arabic product info, WhatsApp order action, and native share.
  */
 export default function ProductDetailsScreen() {
   const { slug } = useLocalSearchParams<{ slug?: string | string[] }>();
@@ -44,12 +45,12 @@ export default function ProductDetailsScreen() {
     try {
       const canOpen = await Linking.canOpenURL(url);
       if (!canOpen) {
-        Alert.alert('تعذر فتح واتساب', 'يرجى التأكد من تثبيت تطبيق واتساب والمحاولة مرة أخرى.');
+        Alert.alert(Strings.alerts.whatsappErrorTitle, Strings.alerts.whatsappMissingMessage);
         return;
       }
       await Linking.openURL(url);
     } catch {
-      Alert.alert('تعذر فتح واتساب', 'حدث خطأ أثناء محاولة فتح تطبيق واتساب.');
+      Alert.alert(Strings.alerts.whatsappErrorTitle, Strings.alerts.whatsappOpenErrorMessage);
     }
   }, [product]);
 
@@ -58,11 +59,11 @@ export default function ProductDetailsScreen() {
       return;
     }
 
-    const message = `${product.nameAr}\nالسعر: ${formatPrice(product.priceEgp)}\n${SHOP_NAME}`;
+    const message = `${product.nameAr}\n${Strings.product.sharePricePrefix} ${formatPrice(product.priceEgp)}\n${SHOP_NAME}`;
     try {
       await Share.share({ message });
     } catch {
-      Alert.alert('تعذر المشاركة', 'حدث خطأ أثناء محاولة مشاركة المنتج.');
+      Alert.alert(Strings.alerts.shareErrorTitle, Strings.alerts.shareErrorMessage);
     }
   }, [product]);
 
@@ -73,12 +74,9 @@ export default function ProductDetailsScreen() {
         className="flex-1 items-center justify-center bg-surface-light px-6 dark:bg-surface-dark"
       >
         <ActivityIndicator size="large" color={BrandColors.gold} />
-        <Text
-          style={{ writingDirection: 'rtl' }}
-          className="mt-4 text-center text-base font-medium text-ink-light dark:text-ink-dark"
-        >
-          جاري تحميل تفاصيل المنتج...
-        </Text>
+        <AppText className="mt-4 text-center text-base font-medium text-ink-light dark:text-ink-dark">
+          {Strings.product.loadingMessage}
+        </AppText>
       </SafeAreaView>
     );
   }
@@ -89,22 +87,21 @@ export default function ProductDetailsScreen() {
         edges={['bottom', 'left', 'right']}
         className="flex-1 items-center justify-center bg-surface-light px-6 dark:bg-surface-dark"
       >
-        <Text
+        <AppText
           accessibilityRole="alert"
-          style={{ writingDirection: 'rtl' }}
           className="text-center text-lg font-semibold text-ink-light dark:text-ink-dark"
         >
-          عذرًا، لم يتم العثور على هذا المنتج.
-        </Text>
+          {Strings.product.notFoundMessage}
+        </AppText>
         <Pressable
           onPress={handleGoBack}
           accessibilityRole="button"
-          accessibilityLabel="العودة إلى الكتالوج"
+          accessibilityLabel={Strings.navigation.backToCatalogLabel}
           className="mt-6 min-h-[48px] items-center justify-center rounded-xl bg-accent-light px-6 py-3 dark:bg-accent-dark"
         >
-          <Text style={{ writingDirection: 'rtl' }} className="text-base font-bold text-navy">
-            العودة للكتالوج
-          </Text>
+          <AppText className="text-base font-bold text-navy">
+            {Strings.navigation.backToCatalog}
+          </AppText>
         </Pressable>
       </SafeAreaView>
     );
@@ -116,30 +113,31 @@ export default function ProductDetailsScreen() {
         edges={['bottom', 'left', 'right']}
         className="flex-1 items-center justify-center bg-surface-light px-6 dark:bg-surface-dark"
       >
-        <Text
+        <AppText
           accessibilityRole="alert"
-          style={{ writingDirection: 'rtl' }}
           className="text-center text-base font-medium text-ink-light dark:text-ink-dark"
         >
-          عذرًا، تعذر تحميل تفاصيل المنتج. يرجى المحاولة لاحقًا.
-        </Text>
+          {Strings.product.errorMessage}
+        </AppText>
         <Pressable
           onPress={handleGoBack}
           accessibilityRole="button"
-          accessibilityLabel="العودة إلى الكتالوج"
+          accessibilityLabel={Strings.navigation.backToCatalogLabel}
           className="mt-6 min-h-[48px] items-center justify-center rounded-xl bg-accent-light px-6 py-3 dark:bg-accent-dark"
         >
-          <Text style={{ writingDirection: 'rtl' }} className="text-base font-bold text-navy">
-            العودة للكتالوج
-          </Text>
+          <AppText className="text-base font-bold text-navy">
+            {Strings.navigation.backToCatalog}
+          </AppText>
         </Pressable>
       </SafeAreaView>
     );
   }
 
   const formattedPrice = formatPrice(product.priceEgp);
-  const piecesLabel = product.pieces !== undefined ? `${product.pieces} قطعة` : null;
-  const whatsAppLabel = product.inStock ? 'اطلب على واتساب' : 'اسأل عن توفره';
+  const piecesLabel = product.pieces !== undefined ? formatPiecesBadge(product.pieces) : null;
+  const whatsAppLabel = product.inStock
+    ? Strings.product.orderWhatsApp
+    : Strings.product.askAvailability;
 
   return (
     <SafeAreaView
@@ -159,63 +157,46 @@ export default function ProductDetailsScreen() {
             className={`h-full w-full ${product.inStock ? '' : 'opacity-70'}`}
           />
           {!product.inStock ? (
-            <View className="absolute right-3 top-3 rounded-full bg-navy/90 px-3 py-1.5 dark:bg-ink-dark/90">
-              <Text
-                style={{ writingDirection: 'rtl' }}
-                className="text-xs font-semibold text-cream dark:text-navy"
-              >
-                غير متاح
-              </Text>
+            <View className="absolute start-3 top-3 rounded-full bg-navy/90 px-3 py-1.5 dark:bg-ink-dark/90">
+              <AppText className="text-xs font-semibold text-cream dark:text-navy">
+                {Strings.product.outOfStock}
+              </AppText>
             </View>
           ) : null}
         </View>
 
         <View className="mt-4 flex-row items-start justify-between gap-3">
-          <FavoriteHeartButton
-            productId={product.id}
-            className="border border-[#E4DAC3] bg-surface-cardLight dark:border-[#2A3963] dark:bg-surface-cardDark"
-          />
-          <View className="flex-1">
-            <Text
+          <View className="min-w-0 flex-1">
+            <AppText
               accessibilityRole="header"
-              style={{ writingDirection: 'rtl' }}
-              className="text-right text-2xl font-bold leading-8 text-ink-light dark:text-ink-dark"
+              className="text-2xl font-bold leading-8 text-ink-light dark:text-ink-dark"
             >
               {product.nameAr}
-            </Text>
-
-            <Text className="mt-1 text-right text-sm font-medium text-secondary-light/85 dark:text-secondary-dark/90">
-              {product.nameEn}
-            </Text>
+            </AppText>
           </View>
+          <FavoriteHeartButton
+            productId={product.id}
+            className="shrink-0 border border-[#E4DAC3] bg-surface-cardLight dark:border-[#2A3963] dark:bg-surface-cardDark"
+          />
         </View>
 
         <View className="mt-4 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E4DAC3] bg-surface-cardLight px-4 py-3 dark:border-[#2A3963] dark:bg-surface-cardDark">
-          <Text
-            style={{ writingDirection: 'rtl' }}
-            className="text-2xl font-bold text-accent-light dark:text-accent-dark"
-          >
+          <AppText className="text-2xl font-bold text-accent-light dark:text-accent-dark">
             {formattedPrice}
-          </Text>
+          </AppText>
 
           {piecesLabel ? (
             <View className="rounded-full bg-secondary-light/10 px-3 py-1 dark:bg-secondary-dark/20">
-              <Text
-                style={{ writingDirection: 'rtl' }}
-                className="text-sm font-semibold text-secondary-light dark:text-secondary-dark"
-              >
+              <AppText className="text-sm font-semibold text-secondary-light dark:text-secondary-dark">
                 {piecesLabel}
-              </Text>
+              </AppText>
             </View>
           ) : null}
         </View>
 
-        <Text
-          style={{ writingDirection: 'rtl' }}
-          className="mt-5 text-right text-base leading-7 text-ink-mutedLight dark:text-ink-mutedDark"
-        >
+        <AppText className="mt-5 text-base leading-7 text-ink-mutedLight dark:text-ink-mutedDark">
           {product.descriptionAr}
-        </Text>
+        </AppText>
       </ScrollView>
 
       <View className="gap-3 border-t border-[#E4DAC3] bg-surface-light px-4 py-3 dark:border-[#2A3963] dark:bg-surface-dark">
@@ -225,23 +206,18 @@ export default function ProductDetailsScreen() {
           accessibilityLabel={whatsAppLabel}
           className="min-h-[48px] items-center justify-center rounded-xl bg-accent-light px-5 py-3.5 active:opacity-90 dark:bg-accent-dark"
         >
-          <Text style={{ writingDirection: 'rtl' }} className="text-base font-bold text-navy">
-            {whatsAppLabel}
-          </Text>
+          <AppText className="text-base font-bold text-navy">{whatsAppLabel}</AppText>
         </Pressable>
 
         <Pressable
           onPress={handleSharePress}
           accessibilityRole="button"
-          accessibilityLabel="مشاركة المنتج"
+          accessibilityLabel={Strings.product.shareLabel}
           className="min-h-[48px] items-center justify-center rounded-xl border border-secondary-light bg-surface-cardLight px-5 py-3.5 active:opacity-90 dark:border-secondary-dark dark:bg-surface-cardDark"
         >
-          <Text
-            style={{ writingDirection: 'rtl' }}
-            className="text-base font-semibold text-secondary-light dark:text-secondary-dark"
-          >
-            مشاركة
-          </Text>
+          <AppText className="text-base font-semibold text-secondary-light dark:text-secondary-dark">
+            {Strings.product.share}
+          </AppText>
         </Pressable>
       </View>
     </SafeAreaView>

@@ -19,7 +19,7 @@ describe('HomeScreen', () => {
   it('renders brand header, category chips, favorites chip, and all 10 products', async () => {
     await render(<HomeScreen />);
 
-    expect(screen.getByText('CRYSTAL PALACE')).toBeTruthy();
+    expect(screen.getByText('كريستال بالاس')).toBeTruthy();
 
     await waitFor(() => {
       expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);

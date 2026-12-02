@@ -1,3 +1,4 @@
+import { Strings } from '@/constants/strings';
 import type { Product } from '@/lib/data';
 
 import { formatPrice } from './formatPrice';
@@ -12,9 +13,11 @@ export function buildWhatsAppOrderUrl(product: Product, number: string): string 
   }
 
   const formattedPrice = formatPrice(product.priceEgp);
-  const message = product.inStock
-    ? `مرحبًا، عايز أطلب: ${product.nameAr} - السعر ${formattedPrice}\nالكود: ${product.id}`
-    : `مرحبًا، عايز أسأل عن توفر: ${product.nameAr} - السعر ${formattedPrice}\nالكود: ${product.id}`;
+  const greeting = product.inStock
+    ? Strings.whatsapp.orderGreeting
+    : Strings.whatsapp.availabilityGreeting;
+
+  const message = `${greeting} ${product.nameAr} - ${Strings.whatsapp.priceLabel} ${formattedPrice}\n${Strings.whatsapp.codeLabel} ${product.id}`;
 
   return `https://wa.me/${digitsOnlyNumber}?text=${encodeURIComponent(message)}`;
 }

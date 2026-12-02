@@ -5,7 +5,6 @@ import {
   type ListRenderItemInfo,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   useColorScheme,
   View,
@@ -13,6 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductCard } from '@/components/ProductCard';
+import { AppText } from '@/components/ui/AppText';
+import { Strings } from '@/constants/strings';
 import { BrandColors, ThemeColors } from '@/constants/theme';
 import { applyCatalogFilters, buildSearchIndex } from '@/lib/catalog';
 import type { Product } from '@/lib/data';
@@ -39,14 +40,13 @@ const FilterChip = memo(function FilterChip({ label, isSelected, onPress }: Filt
           : 'border-accent-light bg-surface-cardLight dark:border-accent-dark dark:bg-surface-cardDark'
       }`}
     >
-      <Text
-        style={{ writingDirection: 'rtl' }}
+      <AppText
         className={`text-sm font-semibold ${
           isSelected ? 'text-navy' : 'text-ink-light dark:text-ink-dark'
         }`}
       >
         {label}
-      </Text>
+      </AppText>
     </Pressable>
   );
 });
@@ -81,8 +81,8 @@ function sanitizeDigitsInput(raw: string): string {
 }
 
 /**
- * Crystal Palace catalog home screen with in-memory search, price-range filter,
- * category chips, favorites filter, and a 2-column product grid.
+ * Crystal Palace catalog home screen (Arabic-only RTL) with in-memory search,
+ * price-range filter, category chips, favorites filter, and a 2-column product grid.
  */
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -175,21 +175,16 @@ export default function HomeScreen() {
   const emptyListComponent = useMemo(
     () => (
       <View className="items-center justify-center px-6 py-12">
-        <Text
-          style={{ writingDirection: 'rtl' }}
-          className="text-center text-base font-medium text-ink-mutedLight dark:text-ink-mutedDark"
-        >
-          لا توجد منتجات مطابقة للفلاتر الحالية.
-        </Text>
+        <AppText className="text-center text-base font-medium text-ink-mutedLight dark:text-ink-mutedDark">
+          {Strings.catalog.emptyMessage}
+        </AppText>
         <Pressable
           onPress={handleClearAllFilters}
           accessibilityRole="button"
-          accessibilityLabel="مسح الفلاتر"
+          accessibilityLabel={Strings.catalog.clearFilters}
           className="mt-4 min-h-[44px] items-center justify-center rounded-xl bg-accent-light px-5 py-2.5 dark:bg-accent-dark"
         >
-          <Text style={{ writingDirection: 'rtl' }} className="text-sm font-bold text-navy">
-            مسح الفلاتر
-          </Text>
+          <AppText className="text-sm font-bold text-navy">{Strings.catalog.clearFilters}</AppText>
         </Pressable>
       </View>
     ),
@@ -202,112 +197,102 @@ export default function HomeScreen() {
       className="flex-1 bg-surface-light dark:bg-surface-dark"
     >
       <View className="border-b border-[#E4DAC3] px-4 pb-3 pt-2 dark:border-[#2A3963]">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <Text
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="min-w-0 flex-1">
+            <AppText
               accessibilityRole="header"
-              className="text-xl font-bold tracking-widest text-ink-light dark:text-ink-dark"
+              className="text-xl font-bold text-ink-light dark:text-ink-dark"
             >
-              CRYSTAL PALACE
-            </Text>
-            <Text
-              style={{ writingDirection: 'rtl' }}
-              className="mt-0.5 text-xs font-medium text-secondary-light dark:text-secondary-dark"
-            >
-              تشكيلة الكريستال والضيافة الفاخرة
-            </Text>
+              {Strings.brand.name}
+            </AppText>
+            <AppText className="mt-0.5 text-xs font-medium text-secondary-light dark:text-secondary-dark">
+              {Strings.brand.tagline}
+            </AppText>
           </View>
-          <View className="h-1 w-10 rounded-full bg-accent-light dark:bg-accent-dark" />
+          <View className="h-1 w-10 shrink-0 rounded-full bg-accent-light dark:bg-accent-dark" />
         </View>
       </View>
 
       {status === 'loading' ? (
         <View className="flex-1 items-center justify-center px-6">
           <ActivityIndicator size="large" color={BrandColors.gold} />
-          <Text
-            style={{ writingDirection: 'rtl' }}
-            className="mt-4 text-center text-base font-medium text-ink-light dark:text-ink-dark"
-          >
-            جاري تحميل الكتالوج...
-          </Text>
+          <AppText className="mt-4 text-center text-base font-medium text-ink-light dark:text-ink-dark">
+            {Strings.catalog.loadingMessage}
+          </AppText>
         </View>
       ) : status === 'error' ? (
         <View className="flex-1 items-center justify-center px-6">
-          <Text
+          <AppText
             accessibilityRole="alert"
-            style={{ writingDirection: 'rtl' }}
             className="text-center text-base font-medium text-ink-light dark:text-ink-dark"
           >
-            عذرًا، تعذر تحميل المنتجات حاليًا. يرجى المحاولة لاحقًا.
-          </Text>
+            {Strings.catalog.errorMessage}
+          </AppText>
         </View>
       ) : (
         <View className="flex-1">
           <View className="gap-2.5 border-b border-[#E4DAC3]/60 px-4 py-3 dark:border-[#2A3963]/60">
             <View className="min-h-[44px] flex-row items-center rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 dark:border-[#2A3963] dark:bg-surface-cardDark">
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder={Strings.catalog.searchPlaceholder}
+                placeholderTextColor={placeholderColor}
+                accessibilityRole="search"
+                accessibilityLabel={Strings.catalog.searchPlaceholder}
+                returnKeyType="search"
+                style={{ writingDirection: 'rtl', textAlign: 'right' }}
+                className="min-h-[44px] flex-1 text-sm text-ink-light dark:text-ink-dark"
+              />
               {searchQuery.length > 0 ? (
                 <Pressable
                   onPress={handleClearSearch}
                   accessibilityRole="button"
-                  accessibilityLabel="مسح البحث"
+                  accessibilityLabel={Strings.catalog.clearSearchLabel}
                   className="min-h-[44px] min-w-[44px] items-center justify-center"
                 >
-                  <Text className="text-base font-bold text-ink-mutedLight dark:text-ink-mutedDark">
-                    ✕
-                  </Text>
+                  <AppText className="text-base font-bold text-ink-mutedLight dark:text-ink-mutedDark">
+                    {Strings.product.clearSymbol}
+                  </AppText>
                 </Pressable>
               ) : null}
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="ابحث عن منتج"
-                placeholderTextColor={placeholderColor}
-                accessibilityRole="search"
-                accessibilityLabel="ابحث عن منتج"
-                returnKeyType="search"
-                style={{ writingDirection: 'rtl' }}
-                className="min-h-[44px] flex-1 text-right text-sm text-ink-light dark:text-ink-dark"
-              />
             </View>
 
             <View className="flex-row items-center gap-2">
-              <Pressable
-                onPress={handleResetPriceRange}
-                accessibilityRole="button"
-                accessibilityLabel="إعادة تعيين السعر"
-                className="min-h-[44px] items-center justify-center rounded-xl border border-secondary-light/40 bg-surface-cardLight px-3 dark:border-secondary-dark/40 dark:bg-surface-cardDark"
-              >
-                <Text
-                  style={{ writingDirection: 'rtl' }}
-                  className="text-xs font-semibold text-secondary-light dark:text-secondary-dark"
-                >
-                  إعادة تعيين
-                </Text>
-              </Pressable>
+              <TextInput
+                value={minPriceText}
+                onChangeText={handleMinPriceChange}
+                placeholder={Strings.catalog.minPricePlaceholder}
+                placeholderTextColor={placeholderColor}
+                keyboardType="number-pad"
+                maxLength={MAX_PRICE_DIGITS}
+                accessibilityLabel={Strings.catalog.minPriceLabel}
+                style={{ writingDirection: 'rtl', textAlign: 'right' }}
+                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
+              />
 
               <TextInput
                 value={maxPriceText}
                 onChangeText={handleMaxPriceChange}
-                placeholder="إلى"
+                placeholder={Strings.catalog.maxPricePlaceholder}
                 placeholderTextColor={placeholderColor}
                 keyboardType="number-pad"
                 maxLength={MAX_PRICE_DIGITS}
-                accessibilityLabel="الحد الأقصى للسعر"
-                style={{ writingDirection: 'rtl' }}
-                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-right text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
+                accessibilityLabel={Strings.catalog.maxPriceLabel}
+                style={{ writingDirection: 'rtl', textAlign: 'right' }}
+                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
               />
 
-              <TextInput
-                value={minPriceText}
-                onChangeText={handleMinPriceChange}
-                placeholder="من"
-                placeholderTextColor={placeholderColor}
-                keyboardType="number-pad"
-                maxLength={MAX_PRICE_DIGITS}
-                accessibilityLabel="الحد الأدنى للسعر"
-                style={{ writingDirection: 'rtl' }}
-                className="min-h-[44px] flex-1 rounded-xl border border-[#E4DAC3] bg-surface-cardLight px-3 text-right text-sm text-ink-light dark:border-[#2A3963] dark:bg-surface-cardDark dark:text-ink-dark"
-              />
+              <Pressable
+                onPress={handleResetPriceRange}
+                accessibilityRole="button"
+                accessibilityLabel={Strings.catalog.resetPriceLabel}
+                className="min-h-[44px] items-center justify-center rounded-xl border border-secondary-light/40 bg-surface-cardLight px-3 dark:border-secondary-dark/40 dark:bg-surface-cardDark"
+              >
+                <AppText className="text-xs font-semibold text-secondary-light dark:text-secondary-dark">
+                  {Strings.catalog.resetPriceButton}
+                </AppText>
+              </Pressable>
             </View>
           </View>
 
@@ -321,12 +306,12 @@ export default function HomeScreen() {
             >
               <CategoryChip
                 id={null}
-                label="الكل"
+                label={Strings.catalog.allCategory}
                 isSelected={selectedCategoryId === null}
                 onSelect={handleSelectCategory}
               />
               <FilterChip
-                label="المفضلة"
+                label={Strings.catalog.favoritesChip}
                 isSelected={favoritesOnly}
                 onPress={handleToggleFavoritesOnly}
               />

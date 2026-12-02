@@ -35,7 +35,7 @@ describe('ProductDetailsScreen', () => {
     jest.restoreAllMocks();
   });
 
-  it('renders title, English subtitle, price, pieces badge, and description for a known slug', async () => {
+  it('renders Arabic title, price, pieces badge, and description without English title for a known slug', async () => {
     mockedUseLocalSearchParams.mockReturnValue({
       slug: 'crystal-palace-32pc-engraved-glass-set',
     });
@@ -46,7 +46,7 @@ describe('ProductDetailsScreen', () => {
       expect(screen.getByText('طقم كاسات كريستال بالاس محفور 32 قطعة')).toBeTruthy();
     });
 
-    expect(screen.getByText('Crystal Palace 32-Piece Engraved Glass Set')).toBeTruthy();
+    expect(screen.queryByText('Crystal Palace 32-Piece Engraved Glass Set')).toBeNull();
     expect(screen.getByText('1,650 ج.م')).toBeTruthy();
     expect(screen.getByText('32 قطعة')).toBeTruthy();
     expect(
