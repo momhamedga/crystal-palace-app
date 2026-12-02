@@ -1,4 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { Strings } from '@/constants/strings';
 
 /**
  * Initial brand placeholder screen for Crystal Palace.
@@ -11,12 +14,12 @@ export function BrandPlaceholder() {
     >
       <View className="w-full max-w-sm items-center rounded-2xl border-2 border-accent-light bg-surface-cardLight px-8 py-10 dark:border-accent-dark dark:bg-surface-cardDark">
         <View className="mb-4 h-1 w-16 rounded-full bg-accent-light dark:bg-accent-dark" />
-        <Text className="text-center text-3xl font-bold tracking-widest text-ink-light dark:text-ink-dark">
-          CRYSTAL PALACE
-        </Text>
-        <Text className="mt-3 text-center text-sm font-medium uppercase tracking-wider text-secondary-light dark:text-secondary-dark">
-          Artisan Glass Workshop
-        </Text>
+        <AppText className="text-center text-3xl font-bold text-ink-light dark:text-ink-dark">
+          {Strings.brand.name}
+        </AppText>
+        <AppText className="mt-3 text-center text-sm font-medium text-secondary-light dark:text-secondary-dark">
+          {Strings.brand.workshopSubtitle}
+        </AppText>
         <View className="mt-6 h-0.5 w-10 rounded-full bg-secondary-light dark:bg-secondary-dark" />
       </View>
     </View>

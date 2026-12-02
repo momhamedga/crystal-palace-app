@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { memo, useCallback } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
+import { formatPiecesBadge, Strings } from '@/constants/strings';
 import type { Product } from '@/lib/data';
 import { formatPrice, resolveProductImage } from '@/lib/utils';
 
@@ -16,14 +18,14 @@ export interface ProductCardProps {
  */
 export const ProductCard = memo(function ProductCard({ product }: ProductCardProps) {
   const formattedPrice = formatPrice(product.priceEgp);
-  const piecesLabel = product.pieces !== undefined ? `${product.pieces} قطعة` : null;
+  const piecesLabel = product.pieces !== undefined ? formatPiecesBadge(product.pieces) : null;
 
   const accessibilityParts = [product.nameAr, formattedPrice];
   if (piecesLabel) {
     accessibilityParts.push(piecesLabel);
   }
   if (!product.inStock) {
-    accessibilityParts.push('غير متاح');
+    accessibilityParts.push(Strings.product.outOfStock);
   }
 
   const handlePress = useCallback(() => {
@@ -47,46 +49,36 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
         />
         <FavoriteHeartButton
           productId={product.id}
-          className="absolute left-2 top-2 bg-surface-cardLight/90 dark:bg-surface-cardDark/90"
+          className="absolute end-2 top-2 bg-surface-cardLight/90 dark:bg-surface-cardDark/90"
         />
         {!product.inStock ? (
-          <View className="absolute right-2 top-2 rounded-full bg-navy/90 px-2.5 py-1 dark:bg-ink-dark/90">
-            <Text
-              style={{ writingDirection: 'rtl' }}
-              className="text-xs font-semibold text-cream dark:text-navy"
-            >
-              غير متاح
-            </Text>
+          <View className="absolute start-2 top-2 rounded-full bg-navy/90 px-2.5 py-1 dark:bg-ink-dark/90">
+            <AppText className="text-xs font-semibold text-cream dark:text-navy">
+              {Strings.product.outOfStock}
+            </AppText>
           </View>
         ) : null}
       </View>
 
       <View className="flex-1 justify-between p-3">
-        <Text
+        <AppText
           numberOfLines={2}
           ellipsizeMode="tail"
-          style={{ writingDirection: 'rtl' }}
-          className="text-right text-sm font-semibold leading-5 text-ink-light dark:text-ink-dark"
+          className="text-sm font-semibold leading-5 text-ink-light dark:text-ink-dark"
         >
           {product.nameAr}
-        </Text>
+        </AppText>
 
         <View className="mt-3 flex-row flex-wrap items-center justify-between gap-1.5">
-          <Text
-            style={{ writingDirection: 'rtl' }}
-            className="text-base font-bold text-accent-light dark:text-accent-dark"
-          >
+          <AppText className="text-base font-bold text-accent-light dark:text-accent-dark">
             {formattedPrice}
-          </Text>
+          </AppText>
 
           {piecesLabel ? (
             <View className="rounded-full bg-secondary-light/10 px-2.5 py-0.5 dark:bg-secondary-dark/20">
-              <Text
-                style={{ writingDirection: 'rtl' }}
-                className="text-xs font-medium text-secondary-light dark:text-secondary-dark"
-              >
+              <AppText className="text-xs font-medium text-secondary-light dark:text-secondary-dark">
                 {piecesLabel}
-              </Text>
+              </AppText>
             </View>
           ) : null}
         </View>

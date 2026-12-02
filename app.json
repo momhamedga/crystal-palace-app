@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Crystal Palace",
+    "name": "كريستال بالاس",
     "slug": "crystal-palace-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -34,6 +34,9 @@
         }
       ]
     ],
+    "extra": {
+      "supportsRtl": true
+    },
     "experiments": {
       "typedRoutes": true
     }

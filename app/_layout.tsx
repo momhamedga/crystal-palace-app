@@ -2,9 +2,13 @@ import '../global.css';
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { I18nManager, useColorScheme } from 'react-native';
 
+import { Strings } from '@/constants/strings';
 import { ThemeColors } from '@/constants/theme';
+
+I18nManager.allowRTL(true);
+I18nManager.forceRTL(true);
 
 /**
  * Root navigation layout for Crystal Palace.
@@ -27,8 +31,9 @@ export default function RootLayout() {
           name="product/[slug]"
           options={{
             headerShown: true,
-            title: 'تفاصيل المنتج',
-            headerBackTitle: 'رجوع',
+            title: Strings.navigation.productDetailsTitle,
+            headerBackTitle: Strings.navigation.backTitle,
+            headerTitleAlign: 'center',
             headerStyle: {
               backgroundColor: ThemeColors[mode].surface,
             },

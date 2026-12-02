@@ -1,6 +1,8 @@
 import { memo, useCallback } from 'react';
-import { type GestureResponderEvent, Pressable, Text } from 'react-native';
+import { type GestureResponderEvent, Pressable } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
+import { Strings } from '@/constants/strings';
 import { toggleFavorite, useIsFavorite } from '@/lib/hooks/useFavorites';
 
 export interface FavoriteHeartButtonProps {
@@ -29,18 +31,20 @@ export const FavoriteHeartButton = memo(function FavoriteHeartButton({
     <Pressable
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={isFav ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'}
+      accessibilityLabel={
+        isFav ? Strings.product.removeFavoriteLabel : Strings.product.addFavoriteLabel
+      }
       accessibilityState={{ selected: isFav }}
       testID={`favorite-button-${productId}`}
       className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-80 ${className}`}
     >
-      <Text
+      <AppText
         className={`text-xl leading-6 ${
           isFav ? 'text-accent-light dark:text-accent-dark' : 'text-navy dark:text-ink-dark'
         }`}
       >
-        {isFav ? '♥' : '♡'}
-      </Text>
+        {isFav ? Strings.product.heartFilled : Strings.product.heartOutline}
+      </AppText>
     </Pressable>
   );
 });
