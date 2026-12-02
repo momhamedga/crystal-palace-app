@@ -59,6 +59,7 @@ export function PressableScale({
   const { colors } = useTheme();
   const reducedMotion = useReducedMotion();
   const [isPressed, setIsPressed] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
@@ -107,7 +108,7 @@ export function PressableScale({
   const handlePressOut = useCallback(
     (event: GestureResponderEvent) => {
       setIsPressed(false);
-      onPressStateChange?.(false);
+      onPressStateChange?.(isHovered);
 
       if (reducedMotion) {
         opacity.set(1);
@@ -118,8 +119,18 @@ export function PressableScale({
 
       onPressOut?.(event);
     },
-    [onPressOut, onPressStateChange, opacity, reducedMotion, scale],
+    [isHovered, onPressOut, onPressStateChange, opacity, reducedMotion, scale],
   );
+
+  const handleHoverIn = useCallback(() => {
+    setIsHovered(true);
+    onPressStateChange?.(true);
+  }, [onPressStateChange]);
+
+  const handleHoverOut = useCallback(() => {
+    setIsHovered(false);
+    onPressStateChange?.(isPressed);
+  }, [isPressed, onPressStateChange]);
 
   const resolvedRipple = rippleColor ?? colors.ripple;
 
@@ -131,6 +142,8 @@ export function PressableScale({
         hitSlop={hitSlop}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
+        onHoverIn={handleHoverIn}
+        onHoverOut={handleHoverOut}
         android_ripple={{ color: resolvedRipple, borderless: false }}
         style={[
           {
@@ -144,7 +157,7 @@ export function PressableScale({
           contentStyle,
         ]}
       >
-        {typeof children === 'function' ? children({ pressed: isPressed }) : children}
+        {typeof children === 'function' ? children({ pressed: isPressed || isHovered }) : children}
         {flashColor ? (
           <Animated.View
             pointerEvents="none"

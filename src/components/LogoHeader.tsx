@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -44,6 +44,8 @@ interface ShowcaseThumbnailProps {
 
 const ShowcaseThumbnail = memo(function ShowcaseThumbnail({ item, size }: ShowcaseThumbnailProps) {
   const { colors } = useTheme();
+  const [isActive, setIsActive] = useState(false);
+
   const handlePress = useCallback(() => {
     router.push(`/product/${item.slug}`);
   }, [item.slug]);
@@ -51,12 +53,19 @@ const ShowcaseThumbnail = memo(function ShowcaseThumbnail({ item, size }: Showca
   return (
     <PressableScale
       onPress={handlePress}
+      onPressStateChange={setIsActive}
       radius={14}
       accessibilityRole="button"
       accessibilityLabel={item.label}
       testID={`showcase-item-${item.id}`}
     >
-      <GlassView disableBlur pointerEvents="none" radius={14} contentStyle={{ padding: 4 }}>
+      <GlassView
+        disableBlur
+        pointerEvents="none"
+        radius={14}
+        isHighlighted={isActive}
+        contentStyle={{ padding: 4 }}
+      >
         <Image
           source={resolveProductImage(item.imagePath)}
           resizeMode="cover"

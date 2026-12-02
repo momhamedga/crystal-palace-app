@@ -96,14 +96,19 @@ export function GlassView({
             style={[styles.topHighlight, { backgroundColor: colors.glassHighlight }]}
           />
           {children}
+          {isHighlighted ? (
+            <View
+              testID="glass-hover-overlay"
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, { backgroundColor: colors.hoverOverlay }]}
+            />
+          ) : null}
         </BlurView>
       </View>
     );
   }
 
-  const borderGradient = isHighlighted
-    ? ([colors.borderStrong, colors.accent] as const)
-    : colors.glassBorderGradient;
+  const borderGradient = isHighlighted ? colors.hoverBorderGradient : colors.glassBorderGradient;
 
   return (
     <View
@@ -142,6 +147,13 @@ export function GlassView({
             style={[styles.topHighlight, { backgroundColor: colors.glassHighlight }]}
           />
           {children}
+          {isHighlighted ? (
+            <View
+              testID="glass-hover-overlay"
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, { backgroundColor: colors.hoverOverlay }]}
+            />
+          ) : null}
         </View>
       </LinearGradient>
     </View>

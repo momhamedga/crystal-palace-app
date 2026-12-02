@@ -237,6 +237,11 @@ describe('ProductDetailsScreen', () => {
       const priceStyle = StyleSheet.flatten(screen.getByText('1,450 ج.م').props.style);
       expect(priceStyle.color).toBe(ThemeColors[themeMode].priceText);
 
+      const pillStyle = StyleSheet.flatten(screen.getByTestId('details-pieces-pill').props.style);
+      const pillTextStyle = StyleSheet.flatten(screen.getByText('12 قطعة').props.style);
+      expect(pillStyle.backgroundColor).toBe(ThemeColors[themeMode].piecesPillBg);
+      expect(pillTextStyle.color).toBe(ThemeColors[themeMode].piecesPillText);
+
       const shareLabelStyle = StyleSheet.flatten(
         screen.getByText(Strings.product.share).props.style,
       );

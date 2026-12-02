@@ -327,6 +327,56 @@ describe('UI polish primitives, theme persistence, Cairo font, and responsivenes
         const s = StyleSheet.flatten(img.props?.style as never);
         expect(s.backgroundColor).toBe(ThemeColors[themeMode].imagePlaceholderBg);
       }
+
+      // Pieces pill foreground and background tokens
+      const pillStyle = StyleSheet.flatten(
+        screen.getByTestId(`product-pieces-pill-${firstProduct.id}`).props.style,
+      );
+      const pillTextStyle = StyleSheet.flatten(screen.getByText('12 قطعة').props.style);
+      expect(pillStyle.backgroundColor).toBe(ThemeColors[themeMode].piecesPillBg);
+      expect(pillTextStyle.color).toBe(ThemeColors[themeMode].piecesPillText);
+    },
+  );
+
+  it.each(['light', 'dark'] as const)(
+    'applies themed hover overlay and border to ProductCard and showcase thumbnails in %s theme',
+    async (themeMode) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(themeMode));
+      const [firstProduct] = await productRepository.getAll();
+
+      await render(
+        <ThemeProvider>
+          <LogoHeader />
+          <ProductCard product={firstProduct} />
+        </ThemeProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId(`product-card-${firstProduct.id}`)).toBeTruthy();
+      });
+
+      // Initially no hover overlay
+      expect(screen.queryByTestId('glass-hover-overlay')).toBeNull();
+
+      // Hovering ProductCard activates themed hover overlay (gold on light, crimson on dark)
+      const card = screen.getByTestId(`product-card-${firstProduct.id}`);
+      await fireEvent(card, 'hoverIn');
+      const cardHoverOverlay = screen.getByTestId('glass-hover-overlay');
+      expect(StyleSheet.flatten(cardHoverOverlay.props.style).backgroundColor).toBe(
+        ThemeColors[themeMode].hoverOverlay,
+      );
+      await fireEvent(card, 'hoverOut');
+      expect(screen.queryByTestId('glass-hover-overlay')).toBeNull();
+
+      // Hovering ShowcaseThumbnail also activates themed hover overlay
+      const showcaseThumb = screen.getByTestId('showcase-item-cp-tc-01');
+      await fireEvent(showcaseThumb, 'hoverIn');
+      const thumbHoverOverlay = screen.getByTestId('glass-hover-overlay');
+      expect(StyleSheet.flatten(thumbHoverOverlay.props.style).backgroundColor).toBe(
+        ThemeColors[themeMode].hoverOverlay,
+      );
+      await fireEvent(showcaseThumb, 'hoverOut');
+      expect(screen.queryByTestId('glass-hover-overlay')).toBeNull();
     },
   );
 

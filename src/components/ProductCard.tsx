@@ -206,10 +206,13 @@ export const ProductCard = memo(function ProductCard({
               </AppText>
 
               {piecesLabel ? (
-                <View style={[styles.piecesPill, { backgroundColor: colors.secondaryPillBg }]}>
+                <View
+                  testID={`product-pieces-pill-${product.id}`}
+                  style={[styles.piecesPill, { backgroundColor: colors.piecesPillBg }]}
+                >
                   <AppText
                     weight="semibold"
-                    style={{ fontSize: typography.caption, color: colors.secondary }}
+                    style={{ fontSize: typography.caption, color: colors.piecesPillText }}
                   >
                     {piecesLabel}
                   </AppText>
