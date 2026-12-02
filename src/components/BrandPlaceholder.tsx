@@ -2,25 +2,71 @@ import { View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Strings } from '@/constants/strings';
+import { useTheme } from '@/constants/theme';
+import { Spacing } from '@/lib/responsive';
 
 /**
  * Initial brand placeholder screen for Crystal Palace.
  */
 export function BrandPlaceholder() {
+  const { colors } = useTheme();
+
   return (
     <View
       testID="brand-placeholder-screen"
-      className="flex-1 items-center justify-center bg-surface-light px-6 dark:bg-surface-dark"
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.background,
+        paddingHorizontal: Spacing.xl,
+      }}
     >
-      <View className="w-full max-w-sm items-center rounded-2xl border-2 border-accent-light bg-surface-cardLight px-8 py-10 dark:border-accent-dark dark:bg-surface-cardDark">
-        <View className="mb-4 h-1 w-16 rounded-full bg-accent-light dark:bg-accent-dark" />
-        <AppText className="text-center text-3xl font-bold text-ink-light dark:text-ink-dark">
+      <View
+        style={{
+          width: '100%',
+          maxWidth: 360,
+          alignItems: 'center',
+          borderRadius: 16,
+          borderWidth: 2,
+          borderColor: colors.accent,
+          backgroundColor: colors.surface,
+          paddingHorizontal: Spacing.xl,
+          paddingVertical: Spacing.xl + Spacing.md,
+        }}
+      >
+        <View
+          style={{
+            marginBottom: Spacing.lg,
+            height: 4,
+            width: 64,
+            borderRadius: 999,
+            backgroundColor: colors.accent,
+          }}
+        />
+        <AppText weight="bold" style={{ fontSize: 28, textAlign: 'center', color: colors.text }}>
           {Strings.brand.name}
         </AppText>
-        <AppText className="mt-3 text-center text-sm font-medium text-secondary-light dark:text-secondary-dark">
+        <AppText
+          weight="semibold"
+          style={{
+            marginTop: Spacing.md,
+            fontSize: 14,
+            textAlign: 'center',
+            color: colors.secondary,
+          }}
+        >
           {Strings.brand.workshopSubtitle}
         </AppText>
-        <View className="mt-6 h-0.5 w-10 rounded-full bg-secondary-light dark:bg-secondary-dark" />
+        <View
+          style={{
+            marginTop: Spacing.xl,
+            height: 2,
+            width: 40,
+            borderRadius: 999,
+            backgroundColor: colors.secondary,
+          }}
+        />
       </View>
     </View>
   );

@@ -16,10 +16,11 @@ describe('HomeScreen', () => {
     jest.restoreAllMocks();
   });
 
-  it('renders brand header, category chips, favorites chip, and all 10 products', async () => {
+  it('renders brand logo header, category chips, favorites chip, and all 10 products', async () => {
     await render(<HomeScreen />);
 
-    expect(screen.getByText('كريستال بالاس')).toBeTruthy();
+    expect(screen.getByLabelText('شعار كريستال بالاس')).toBeTruthy();
+    expect(screen.getByText('ورشة زجاج وكريستال')).toBeTruthy();
 
     await waitFor(() => {
       expect(screen.getAllByTestId(/^product-card-/)).toHaveLength(10);

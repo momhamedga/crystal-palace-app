@@ -5,8 +5,15 @@
 export const Strings = {
   brand: {
     name: 'كريستال بالاس',
-    tagline: 'تشكيلة الكريستال والضيافة الفاخرة',
+    logoAlt: 'شعار كريستال بالاس',
+    tagline: 'ورشة زجاج وكريستال',
     workshopSubtitle: 'ورشة الكريستال والزجاج الفاخر',
+  },
+  theme: {
+    sunSymbol: '☀',
+    moonSymbol: '☾',
+    switchToDarkLabel: 'التبديل إلى الوضع الداكن',
+    switchToLightLabel: 'التبديل إلى الوضع الفاتح',
   },
   navigation: {
     productDetailsTitle: 'تفاصيل المنتج',
